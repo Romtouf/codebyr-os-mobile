@@ -334,6 +334,13 @@ class ChaineImageQemuEtEmpaquetageShell(unittest.TestCase):
             dropin = f.read()
         self.assertIn("ExecStart=\nExecStart=/usr/bin/kwin_wayland_wrapper", dropin)
         self.assertNotIn("--xwayland", "\n".join(l for l in dropin.splitlines() if not l.lstrip().startswith("#")))
+        with open(os.path.join(SHELL, "etc", "xdg", "ksplashrc"), encoding="utf-8") as f:
+            self.assertIn("Engine=none", f.read())
+        with open(os.path.join(RACINE, "packaging", "build-mobile-deb.sh"), encoding="utf-8") as f:
+            deb = f.read()
+        for unite_x11 in ("plasma-gmenudbusmenuproxy.service", "plasma-xembedsniproxy.service"):
+            self.assertIn(unite_x11, deb)
+        self.assertNotIn('ln -s /dev/null "$SHELL_STAGE/etc/systemd/user/plasma-ksmserver.service"', deb)
 
     def test_theme_sddm_qt6_tactile_et_identite_visuelle_sombre(self):
         theme_dir = os.path.join(SHELL, "sddm", "themes", "codebyr-mobile")

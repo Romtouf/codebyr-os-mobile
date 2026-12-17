@@ -178,6 +178,12 @@ cp "$MOBILE/shell/qml/"*.qml "$SHELL_STAGE/usr/share/codebyr/mobile/qml/"
 cp "$MOBILE/shell/systemd/codebyr-shell-identite.service" "$SHELL_STAGE/usr/lib/systemd/user/"
 cp "$MOBILE/shell/systemd/plasma-kwin_wayland-no-xwayland.conf" \
 	"$SHELL_STAGE/etc/systemd/user/plasma-kwin_wayland.service.d/10-codebyr-no-xwayland.conf"
+# Masque uniquement les proxys Plasma strictement X11 (dans Wants= de
+# plasma-workspace.target) qui sinon bouclent en crash-loop sans Xwayland.
+# Ne pas masquer plasma-ksmserver.service (Requires= dans plasma-core.target).
+for unite_x11 in plasma-gmenudbusmenuproxy.service plasma-xembedsniproxy.service; do
+	ln -s /dev/null "$SHELL_STAGE/etc/systemd/user/$unite_x11"
+done
 cp "$MOBILE/shell/systemd/codebyr-invite-nettoyage.service" "$SHELL_STAGE/usr/lib/systemd/system/"
 cp -a "$MOBILE/shell/kwin/codebyr-mobile-espaces" "$SHELL_STAGE/usr/share/kwin/scripts/"
 cp -a "$MOBILE/shell/plasma/plasmoids/org.codebyr.mobile.bandeau" "$SHELL_STAGE/usr/share/plasma/plasmoids/"
