@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Open in Disposable
+Name[fr]=Ouvrir en Jetable
+Comment=Open a suspicious link or file in an ephemeral isolated Space
+Comment[fr]=Ouvrir un lien ou un fichier douteux dans un Espace éphémère isolé
+Exec=/usr/bin/codebyr-mobile-partage --jetable %u
+Icon=io.codebyr.Jetable
+Terminal=false
+Categories=System;Security;
+MimeType=x-scheme-handler/http;x-scheme-handler/https;application/pdf;text/plain;image/png;image/jpeg;image/webp;application/vnd.oasis.opendocument.text;application/vnd.openxmlformats-officedocument.wordprocessingml.document;
+Keywords=disposable;sandbox;share;link;
+Keywords[fr]=jetable;cloche;partage;lien;

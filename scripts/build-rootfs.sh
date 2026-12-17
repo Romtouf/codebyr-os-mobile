@@ -1,0 +1,288 @@
+#!/usr/bin/env bash
+# Codebyr OS Mobile — assemble un rootfs Debian trixie arm64 reproductible via mmdebstrap.
+#
+# Architecture modulaire :
+#   rootfs = socle générique (core/)
+#          + backend matériel (backends/<backend>/)
+#          + profil appareil (devices/<codename>/)
+#
+# Usage :
+#   ./scripts/build-rootfs.sh --device qemu-arm64 [--out build/qemu-arm64]
+#   ./scripts/build-rootfs.sh --device begonia [--halium-repo URL]
+#   SOURCE_DATE_EPOCH=1760000000 ./scripts/build-rootfs.sh --device qemu-arm64
+set -euo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+REPO="${CODEBYR_REPO:-$(cd "$HERE/.." && pwd)}"
+
+DEVICE="qemu-arm64"
+BACKEND=""
+OUT=""
+MIRROR="${DEBIAN_MIRROR:-https://deb.debian.org/debian}"
+SNAPSHOT="${DEBIAN_SNAPSHOT:-}"
+SUITE="trixie"
+HALIUM_REPO="${CODEBYR_HALIUM_REPO:-}"
+HALIUM_SUITE="${CODEBYR_HALIUM_SUITE:-trixie}"
+
+while [ $# -gt 0 ]; do
+	case "$1" in
+		--device) DEVICE="$2"; shift 2 ;;
+		--backend) BACKEND="$2"; shift 2 ;;
+		--out) OUT="$2"; shift 2 ;;
+		--mirror) MIRROR="$2"; shift 2 ;;
+		--snapshot) SNAPSHOT="$2"; shift 2 ;;
+		--halium-repo) HALIUM_REPO="$2"; shift 2 ;;
+		--halium-suite) HALIUM_SUITE="$2"; shift 2 ;;
+		-h|--help)
+			sed -n '2,13p' "$0"
+			exit 0
+			;;
+		*)
+			echo "ERREUR : option inconnue : $1" >&2
+			exit 2
+			;;
+	esac
+done
+
+DEVICE_DIR="$REPO/devices/$DEVICE"
+[ -f "$DEVICE_DIR/device.json" ] || {
+	echo "ERREUR : profil appareil introuvable ($DEVICE_DIR/device.json)." >&2
+	exit 1
+}
+
+if [ -z "$BACKEND" ]; then
+	BACKEND="$(python3 -B -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["backend"])' "$DEVICE_DIR/device.json")"
+fi
+BACKEND_DIR="$REPO/backends/$BACKEND"
+[ -f "$BACKEND_DIR/backend.json" ] || {
+	echo "ERREUR : backend introuvable ($BACKEND_DIR/backend.json)." >&2
+	exit 1
+}
+BACKEND_TYPE="$(python3 -B -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["type"])' "$BACKEND_DIR/backend.json")"
+
+OUT="${OUT:-$REPO/build/$DEVICE}"
+mkdir -p "$OUT"
+
+if [ -n "$SNAPSHOT" ]; then
+	MIRROR="https://snapshot.debian.org/archive/debian/$SNAPSHOT"
+fi
+
+# Reproductibilité : SOURCE_DATE_EPOCH hérité ou lu depuis le dernier commit git.
+if [ -z "${SOURCE_DATE_EPOCH:-}" ]; then
+	if command -v git >/dev/null 2>&1 && git -C "$REPO" rev-parse HEAD >/dev/null 2>&1; then
+		SOURCE_DATE_EPOCH="$(git -C "$REPO" log -1 --pretty=%ct)"
+	else
+		SOURCE_DATE_EPOCH="1760000000"
+	fi
+fi
+export SOURCE_DATE_EPOCH
+
+command -v mmdebstrap >/dev/null 2>&1 || {
+	echo "ERREUR : mmdebstrap requis (sudo apt install mmdebstrap qemu-user-static)." >&2
+	exit 1
+}
+
+lire_paquets() {
+	for fichier in "$@"; do
+		[ -f "$fichier" ] || continue
+		sed -e 's/#.*$//' -e 's/^[ \t]*//' -e 's/[ \t]*$//' "$fichier" | awk 'NF > 0'
+	done | sort -u | paste -sd ',' -
+}
+
+LISTES_PAQUETS=(
+	"$REPO/core/packages.list"
+	"$BACKEND_DIR/packages.list"
+	"$DEVICE_DIR/packages.list"
+)
+if [ "$BACKEND_TYPE" = "halium" ] && [ -n "$HALIUM_REPO" ] && [ -f "$BACKEND_DIR/halium-packages.list" ]; then
+	LISTES_PAQUETS+=("$BACKEND_DIR/halium-packages.list")
+elif [ "$BACKEND_TYPE" = "halium" ] && [ -z "$HALIUM_REPO" ]; then
+	echo "NOTE : --halium-repo non fourni ; assemblage d'un rootfs Debian $SUITE arm64 pur"
+	echo "       (prêt pour la validation chroot non destructive via tester-chroot-trixie.sh)."
+fi
+
+PAQUETS="$(lire_paquets "${LISTES_PAQUETS[@]}")"
+
+echo "==> Construction des paquets Debian arm64 (SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH)"
+CODEBYR_REPO="$REPO" bash "$REPO/packaging/build-mobile-deb.sh"
+
+VERSION="$(tr -d ' \t\r\n' < "$REPO/VERSION")"
+DEB_CORE="$REPO/packaging/dist/codebyr-mobile-core_${VERSION}_arm64.deb"
+DEB_SHELL="$REPO/packaging/dist/codebyr-mobile-shell_${VERSION}_arm64.deb"
+DEB_BACKEND="$REPO/packaging/dist/codebyr-backend-${BACKEND}_${VERSION}_arm64.deb"
+
+for deb in "$DEB_CORE" "$DEB_SHELL" "$DEB_BACKEND"; do
+	[ -f "$deb" ] || { echo "ERREUR : paquet absent ($deb)." >&2; exit 1; }
+done
+
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+
+# Hook de personnalisation exécuté dans le chroot arm64 par mmdebstrap.
+{
+	printf '#!/bin/sh\nset -eu\nBACKEND_TYPE=%s\n' "'$BACKEND_TYPE'"
+	cat <<'HOOK'
+ROOT="$1"
+
+# 1. Locales français (défaut) + anglais.
+printf 'fr_FR.UTF-8 UTF-8\nen_US.UTF-8 UTF-8\n' > "$ROOT/etc/locale.gen"
+printf 'LANG=fr_FR.UTF-8\n' > "$ROOT/etc/default/locale"
+chroot "$ROOT" locale-gen >/dev/null 2>&1 || true
+
+# 2. Clavier AZERTY par défaut.
+cat > "$ROOT/etc/default/keyboard" <<'EOF'
+XKBMODEL="pc105"
+XKBLAYOUT="fr"
+XKBVARIANT="oss"
+XKBOPTIONS=""
+BACKSPACE="guess"
+EOF
+
+# 3. Nom d'hôte et /etc/hosts.
+printf 'codebyr-mobile\n' > "$ROOT/etc/hostname"
+cat > "$ROOT/etc/hosts" <<'EOF'
+127.0.0.1	localhost
+127.0.1.1	codebyr-mobile
+::1		localhost ip6-localhost ip6-loopback
+EOF
+
+# 4. Installation des paquets Codebyr Mobile (.deb arm64).
+chroot "$ROOT" dpkg --force-depends -i \
+	/tmp/codebyr-debs/codebyr-backend-*.deb \
+	/tmp/codebyr-debs/codebyr-mobile-core_*.deb \
+	/tmp/codebyr-debs/codebyr-mobile-shell_*.deb
+rm -rf "$ROOT/tmp/codebyr-debs"
+
+# 5. Pare-feu nftables Codebyr par défaut.
+if [ -f "$ROOT/usr/share/codebyr/nftables.conf" ]; then
+	cp "$ROOT/usr/share/codebyr/nftables.conf" "$ROOT/etc/nftables.conf"
+	chmod 755 "$ROOT/etc/nftables.conf"
+fi
+
+# 6. Mises à jour de sécurité automatiques (unattended-upgrades).
+cat > "$ROOT/etc/apt/apt.conf.d/20auto-upgrades" <<'EOF'
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+EOF
+
+# 7. Compression RAM zram (cohabitation de plusieurs Espaces sur 4–8 Go).
+cat > "$ROOT/etc/default/zramswap" <<'EOF'
+ALGO=zstd
+PERCENT=50
+PRIORITY=100
+EOF
+
+# 8. Compte principal « mobile » (dossier privé 0700) et compte « invite » sans mot de passe.
+if ! chroot "$ROOT" id mobile >/dev/null 2>&1; then
+	chroot "$ROOT" useradd -m -u 1000 -s /bin/bash -G sudo,netdev,video,render,audio,input mobile
+	printf 'mobile:codebyr\n' | chroot "$ROOT" chpasswd
+	chmod 700 "$ROOT/home/mobile"
+fi
+if ! chroot "$ROOT" id invite >/dev/null 2>&1; then
+	chroot "$ROOT" useradd -m -s /bin/bash -p '*' invite
+	chmod 700 "$ROOT/home/invite"
+fi
+
+# 8b. Intégration spécifique Halium (groupes noyau Android, points de montage, session hwcomposer).
+if [ "$BACKEND_TYPE" = "halium" ]; then
+	chroot "$ROOT" systemd-sysusers >/dev/null 2>&1 || true
+	for grp in aid_inet aid_graphics; do
+		if chroot "$ROOT" getent group "$grp" >/dev/null 2>&1; then
+			chroot "$ROOT" usermod -aG "$grp" mobile || true
+		fi
+	done
+	mkdir -p "$ROOT/android" "$ROOT/vendor" "$ROOT/userdata" "$ROOT/var/lib/lxc/android"
+	if [ -x "$ROOT/usr/lib/codebyr/session-halium-wayland" ]; then
+		mkdir -p "$ROOT/usr/share/wayland-sessions" "$ROOT/etc/sddm.conf.d"
+		cat > "$ROOT/usr/share/wayland-sessions/codebyr-halium-mobile.desktop" <<'EOF'
+[Desktop Entry]
+Name=Codebyr OS Mobile (Halium Wayland)
+Comment=Plasma Mobile sur pont Wayland hwcomposer sans Xwayland
+Exec=/usr/lib/codebyr/session-halium-wayland
+Type=Application
+DesktopNames=KDE
+EOF
+		cat > "$ROOT/etc/sddm.conf.d/20-codebyr-halium.conf" <<'EOF'
+[Autologin]
+Session=codebyr-halium-mobile.desktop
+EOF
+	fi
+fi
+
+# 9. Durcissement du poste (règle PAM SDDM pour l'invité, dossiers 0700).
+chroot "$ROOT" sh /usr/bin/codebyr-durcir-poste || true
+
+# 10. Activation des services système (y compris modem/QRTR si présents) et du service UID.
+for svc in codebyr-uid.socket codebyr-invite-nettoyage.service apparmor.service nftables.service NetworkManager.service ModemManager.service rmtfs.service tqftpserv.service pd-mapper.service qrtr-ns.service sddm.service; do
+	chroot "$ROOT" systemctl enable "$svc" >/dev/null 2>&1 || true
+done
+mkdir -p "$ROOT/etc/systemd/user/graphical-session.target.wants"
+ln -sf /usr/lib/systemd/user/codebyr-shell-identite.service \
+	"$ROOT/etc/systemd/user/graphical-session.target.wants/codebyr-shell-identite.service"
+
+# 11. Recompilation des schémas GSettings (Maliit AZERTY par défaut).
+if [ -x "$ROOT/usr/bin/glib-compile-schemas" ]; then
+	chroot "$ROOT" /usr/bin/glib-compile-schemas /usr/share/glib-2.0/schemas || true
+fi
+
+# 12. Copie des scripts d'audit et de vérification s'ils sont fournis.
+mkdir -p "$ROOT/usr/local/bin"
+if [ -f "$ROOT/tmp/codebyr-verifier-qemu" ]; then
+	mv "$ROOT/tmp/codebyr-verifier-qemu" "$ROOT/usr/local/bin/codebyr-verifier-qemu"
+	chmod 755 "$ROOT/usr/local/bin/codebyr-verifier-qemu"
+fi
+if [ -f "$ROOT/tmp/codebyr-audit-materiel" ]; then
+	mv "$ROOT/tmp/codebyr-audit-materiel" "$ROOT/usr/local/bin/codebyr-audit-materiel"
+	chmod 755 "$ROOT/usr/local/bin/codebyr-audit-materiel"
+fi
+
+# 13. Nettoyage reproductible (machine-id régénéré au 1er boot, caches APT vidés).
+rm -f "$ROOT/etc/machine-id" "$ROOT/var/lib/dbus/machine-id"
+: > "$ROOT/etc/machine-id"
+rm -rf "$ROOT/var/cache/apt/archives/"*.deb "$ROOT/var/lib/apt/lists/"*
+HOOK
+} > "$WORK/customize.sh"
+chmod 755 "$WORK/customize.sh"
+
+mkdir -p "$WORK/debs"
+cp "$DEB_CORE" "$DEB_SHELL" "$DEB_BACKEND" "$WORK/debs/"
+
+ROOTFS_TAR="$OUT/codebyr-mobile-${DEVICE}-${VERSION}-arm64-rootfs.tar"
+
+APT_SOURCES=("deb $MIRROR $SUITE main non-free-firmware")
+if [ "$BACKEND_TYPE" = "halium" ] && [ -n "$HALIUM_REPO" ]; then
+	APT_SOURCES+=("deb $HALIUM_REPO $HALIUM_SUITE main")
+fi
+
+echo "==> Assemblage mmdebstrap ($SUITE arm64, appareil=$DEVICE, backend=$BACKEND/$BACKEND_TYPE)"
+mmdebstrap \
+	--architectures=arm64 \
+	--variant=minbase \
+	--aptopt='APT::Install-Recommends "false"' \
+	--aptopt='Acquire::Languages "none"' \
+	--include="$PAQUETS" \
+	--customize-hook="mkdir -p \"\$1/tmp/codebyr-debs\" && cp \"$WORK/debs/\"*.deb \"\$1/tmp/codebyr-debs/\"" \
+	--customize-hook="cp \"$REPO/scripts/verifier-qemu.sh\" \"\$1/tmp/codebyr-verifier-qemu\"" \
+	--customize-hook="cp \"$REPO/scripts/audit-materiel.sh\" \"\$1/tmp/codebyr-audit-materiel\"" \
+	--customize-hook="$WORK/customize.sh" \
+	--customize-hook="cp -L \"\$1\"/boot/vmlinuz-* \"$OUT/vmlinuz\" 2>/dev/null || true" \
+	--customize-hook="cp -L \"\$1\"/boot/initrd.img-* \"$OUT/initrd.img\" 2>/dev/null || true" \
+	"$SUITE" \
+	"$ROOTFS_TAR" \
+	"${APT_SOURCES[@]}"
+
+if [ "$BACKEND_TYPE" = "halium" ]; then
+	echo "NOTE : cible Halium — le noyau et l'initramfs proviennent de la partition boot Halium."
+fi
+
+(
+	cd "$OUT"
+	sha256sum "$(basename "$ROOTFS_TAR")" > SHA256SUMS
+	if [ -n "${CODEBYR_GPG_KEY:-}" ] && command -v gpg >/dev/null 2>&1; then
+		gpg --batch --yes --armor --detach-sign --local-user "$CODEBYR_GPG_KEY" \
+			--output SHA256SUMS.asc SHA256SUMS
+	fi
+)
+
+echo "==> Rootfs prêt : $ROOTFS_TAR"
+echo "    Empreinte   : $OUT/SHA256SUMS"

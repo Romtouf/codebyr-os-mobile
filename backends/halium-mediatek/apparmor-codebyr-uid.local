@@ -1,0 +1,11 @@
+# Codebyr OS Mobile — règles locales AppArmor pour le backend halium-mediatek.
+# Installé dans /etc/apparmor.d/local/codebyr-uid uniquement par le paquet
+# codebyr-backend-halium-mediatek ; jamais présent sur PC ni sur mainline.
+/dev/ r,
+/dev/mali[0-9]* r,
+/dev/ion r,
+/dev/dma_heap/ r,
+/dev/dma_heap/* r,
+/dev/binder r,
+/dev/hwbinder r,
+/dev/vndbinder r,

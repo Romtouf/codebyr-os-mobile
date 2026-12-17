@@ -1,0 +1,8 @@
+# Codebyr OS Mobile — paquets propres au backend Linux mainline (Mesa + ModemManager).
+mesa-vulkan-drivers
+libgl1-mesa-dri
+libegl-mesa0
+modemmanager
+libqmi-utils
+libmbim-utils
+firmware-linux-free

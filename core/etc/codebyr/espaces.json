@@ -1,0 +1,19 @@
+{
+  "_commentaire": "Registre des Espaces Codebyr OS Mobile. Parité totale avec Codebyr OS Desktop, plafonds adaptés à 6–8 Go de RAM.",
+  "espaces": [
+    { "id": "personnel",  "nom": "Personnel",  "couleur": "#4E8FEF", "app": "org.kde.dolphin.desktop", "ephemere": false, "compte": "dedie", "blindage": "renforce", "plafonds": { "memoire": "50%", "taches": 2048 } },
+    { "id": "travail",    "nom": "Travail",    "couleur": "#8F6CF0", "app": "org.kde.dolphin.desktop", "ephemere": false, "compte": "dedie", "blindage": "renforce", "plafonds": { "memoire": "50%", "taches": 2048 } },
+    { "id": "banque",     "nom": "Banque",     "couleur": "#2FA36B", "app": "firefox-esr.desktop",     "ephemere": false, "compte": "dedie", "blindage": "renforce", "audio": false, "gpu": false, "reseau": { "mode": "liste-blanche", "domaines": [] }, "plafonds": { "memoire": "1536M", "taches": 1024 } },
+    { "id": "coffre",     "nom": "Coffre",     "couleur": "#E65CAE", "app": "org.keepassxc.KeePassXC.desktop", "ephemere": false, "compte": "dedie", "blindage": "renforce", "audio": false, "gpu": false, "reseau": { "mode": "coupe" }, "plafonds": { "memoire": "1024M", "taches": 512 },
+      "apps": [ { "nom": "Mots de passe", "cmd": "keepassxc" }, { "nom": "Fichiers", "cmd": "dolphin" } ] },
+    { "id": "navigation", "nom": "Navigation", "couleur": "#BF7600", "app": "firefox-esr.desktop",     "ephemere": false, "compte": "dedie", "blindage": "renforce", "plafonds": { "memoire": "50%", "taches": 2048 } },
+    { "id": "jetable",    "nom": "Jetable",    "couleur": "#E25551", "app": "firefox-esr.desktop",     "ephemere": true,  "compte": "dedie", "blindage": "renforce", "audio": false, "gpu": false, "plafonds": { "memoire": "1536M", "taches": 1024 } }
+  ],
+  "apps": [
+    { "nom": "Navigateur",       "cmd": "firefox-esr" },
+    { "nom": "Fichiers",         "cmd": "dolphin" },
+    { "nom": "Terminal",         "cmd": "qmlkonsole" },
+    { "nom": "Éditeur de texte", "cmd": "kwrite" },
+    { "nom": "Calculatrice",     "cmd": "kalk" }
+  ]
+}

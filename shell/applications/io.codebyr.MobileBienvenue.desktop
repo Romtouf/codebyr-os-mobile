@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to Codebyr OS Mobile
+Name[fr]=Bienvenue dans Codebyr OS Mobile
+Comment=First-boot setup and interactive tour of your Spaces
+Comment[fr]=Assistant de premier démarrage et découverte de vos Espaces
+Exec=/usr/bin/codebyr-mobile-bienvenue --force
+Icon=io.codebyr.Bienvenue
+Terminal=false
+Categories=System;Documentation;
+Keywords=welcome;tour;setup;spaces;
+Keywords[fr]=bienvenue;tour;démarrage;espaces;

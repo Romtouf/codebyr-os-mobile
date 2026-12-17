@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "codename": "snapdragon-halium-modele",
+  "nom": "Modèle générique Snapdragon Halium (Adreno KGSL)",
+  "soc": "Qualcomm Snapdragon (ex. SDM845 / SM8250 sous Halium 10/11)",
+  "architecture": "arm64",
+  "backend": "halium-snapdragon",
+  "halium_version": 10,
+  "statut": "structure-et-compilable",
+  "avertissement_verification": "Modèle structuré et compilable — à copier vers devices/<codename>/ et vérifier par audit-materiel.sh + verifier-isolation sur matériel physique.",
+  "ecran": {
+    "largeur": 1080,
+    "hauteur": 2340,
+    "echelle": 2.5
+  },
+  "materiel": {
+    "ram_mo": 6144,
+    "gpu": "Adreno (/dev/kgsl-3d0 + /dev/ion, udev 0660 root:1003)",
+    "modem": "Qualcomm RIL / oFono (libgbinder)"
+  },
+  "noyau": {
+    "base": "android-qcom-halium (4.9 / 4.14 / 4.19)",
+    "defconfig_fragment": "devices/snapdragon-halium-modele/kernel/codebyr-snapdragon-halium.fragment",
+    "limites_connues": [
+      "Noyau Android < 6.12 sans Landlock ABI 6 (session Wayland pure sans Xwayland obligatoire)",
+      "Surface /dev/kgsl-3d0 + Binder exposée uniquement sur Espaces GPU (Banque, Coffre et Jetable bloqués par udev 0660 et seccomp halium-sans-gpu)",
+      "AppArmor dépend de la recompilation du noyau vendeur (signalé honnêtement dans codebyr-space isolation)"
+    ]
+  }
+}

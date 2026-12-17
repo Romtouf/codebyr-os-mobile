@@ -1,0 +1,141 @@
+#!/usr/bin/python3 -I
+# -*- coding: utf-8 -*-
+"""Assistant de premier démarrage et Tour de bienvenue tactile Codebyr OS Mobile.
+
+Parité avec codebyr-bienvenue PC + spécificités smartphone :
+  · langue et clavier AZERTY par défaut ;
+  · navigation gestes Android vs 3 boutons classiques et sécurité PIN/chiffrement ;
+  · présentation des 6 Espaces colorés et du bandeau supérieur infalsifiable ;
+  · premier réglage rapide de l'Espace Banque (banques.py) ;
+  · partage Jetable, cloche USB-C OTG / SD et Assistant 100 % local.
+"""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+LIB_DEFAUT = "/usr/share/codebyr"
+LIB_MOBILE = "/usr/share/codebyr/mobile"
+for chemin in (os.environ.get("CODEBYR_LIB", LIB_DEFAUT),
+               os.environ.get("CODEBYR_MOBILE_LIB", LIB_MOBILE)):
+    if chemin and os.path.isdir(chemin) and chemin not in sys.path:
+        sys.path.insert(0, chemin)
+
+import banques  # noqa: E402
+import config_mobile  # noqa: E402
+from traduction import _  # noqa: E402
+
+MARQUEUR = os.path.expanduser("~/.config/codebyr/bienvenue-vu")
+QML_BIENVENUE = "/usr/share/codebyr/mobile/qml/Bienvenue.qml"
+
+
+def marquer_vu(chemin=MARQUEUR):
+    try:
+        os.makedirs(os.path.dirname(chemin), exist_ok=True)
+        with open(chemin, "w", encoding="utf-8"):
+            pass
+    except OSError:
+        pass
+
+
+def donnees_tour():
+    return {
+        "titre": _("Bienvenue dans Codebyr OS Mobile"),
+        "suivant": _("Suivant"),
+        "precedent": _("Précédent"),
+        "commencer": _("Commencer"),
+        "plus_tard": _("Plus tard"),
+        "etapes": [
+            {
+                "id": "accueil",
+                "titre": _("Bienvenue dans Codebyr OS Mobile"),
+                "corps": [
+                    _("Sécurisé par conception. Pensé pour le smartphone."),
+                    _("Clavier français AZERTY actif par défaut (anglais disponible dans les réglages)."),
+                ],
+            },
+            {
+                "id": "ergonomie",
+                "titre": _("Navigation et déverrouillage"),
+                "corps": [
+                    _("Utilisez les gestes Android (glisser vers le haut = Accueil, glisser et maintenir = Multitâche) ou passez en 3 boutons classiques."),
+                    _("Protégez votre téléphone avec un code PIN ou une phrase de passe de chiffrement robuste."),
+                ],
+            },
+            {
+                "id": "espaces",
+                "titre": _("Vos 6 Espaces colorés"),
+                "corps": [
+                    _("Chaque Espace tourne sous son propre compte Unix et son propre bac à sable."),
+                    _("La barre couleur tout en haut de l'écran est protégée par le noyau : aucune application ne peut la masquer ni la falsifier."),
+                ],
+            },
+            {
+                "id": "banque",
+                "titre": _("Déclarer votre banque"),
+                "corps": [
+                    _("L'Espace Banque reste fermé par sécurité tant que vous n'avez pas choisi votre banque."),
+                    _("Sélectionnez-la maintenant ou plus tard dans Configuration Codebyr."),
+                ],
+            },
+            {
+                "id": "pret",
+                "titre": _("Vous êtes prêt !"),
+                "corps": [
+                    _("Partagez tout lien ou document douteux vers « Ouvrir en Jetable »."),
+                    _("Touchez le Sceau en bas de l'écran pour basculer entre vos Espaces."),
+                ],
+            },
+        ],
+        "espaces": [
+            {"nom": _("Personnel"), "couleur": "#4E8FEF"},
+            {"nom": _("Travail"), "couleur": "#8F6CF0"},
+            {"nom": _("Banque"), "couleur": "#2FA36B"},
+            {"nom": _("Coffre"), "couleur": "#E65CAE"},
+            {"nom": _("Navigation"), "couleur": "#BF7600"},
+            {"nom": _("Jetable"), "couleur": "#E25551"},
+        ],
+        "banques": [{"nom": n, "domaines": d} for n, d in banques.charger()],
+    }
+
+
+def main(argv=None):
+    analyseur = argparse.ArgumentParser(description="Tour de bienvenue Codebyr OS Mobile")
+    analyseur.add_argument("--force", action="store_true",
+                           help="Rouvre le tour même s'il a déjà été vu")
+    analyseur.add_argument("--donnees", action="store_true",
+                           help="Affiche les étapes traduites en JSON")
+    analyseur.add_argument("--choisir-banque", metavar="DOMAINE",
+                           help="Ajoute un premier domaine bancaire")
+    analyseur.add_argument("--choisir-navigation", choices=config_mobile.MODES_NAVIGATION,
+                           help="Règle la barre de gestes ou les 3 boutons")
+    args = analyseur.parse_args(argv)
+
+    if args.donnees:
+        print(json.dumps(donnees_tour(), ensure_ascii=False))
+        return 0
+    if args.choisir_banque:
+        ok, res = config_mobile.ajouter_domaine_banque(args.choisir_banque)
+        print(json.dumps({"ok": ok, "resultat": res}, ensure_ascii=False))
+        return 0 if ok else 1
+    if args.choisir_navigation:
+        config_mobile.regler_mode_navigation(args.choisir_navigation)
+        print(json.dumps({"ok": True, "navigation": args.choisir_navigation}, ensure_ascii=False))
+        return 0
+
+    if os.path.exists(MARQUEUR) and not args.force:
+        return 0
+    marquer_vu()
+    qml = shutil.which("qml6") or shutil.which("qml")
+    if not qml or not os.path.isfile(QML_BIENVENUE):
+        sys.stderr.write(_("Environnement QML indisponible.\n"))
+        return 1
+    env = dict(os.environ)
+    env.setdefault("QT_QPA_PLATFORM", "wayland")
+    return subprocess.call([qml, QML_BIENVENUE], env=env)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

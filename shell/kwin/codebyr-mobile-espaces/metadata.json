@@ -1,0 +1,18 @@
+{
+  "KPackageStructure": "KWin/Script",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Codebyr OS"
+      }
+    ],
+    "Description": "Identifie les fenêtres par PID/UID noyau et empêche tout Espace isolé de masquer la barre d'Espace.",
+    "EnabledByDefault": true,
+    "Id": "codebyr-mobile-espaces",
+    "License": "GPL-3.0-or-later",
+    "Name": "Codebyr OS Mobile — Espaces",
+    "Version": "1.0"
+  },
+  "X-Plasma-API": "javascript",
+  "X-Plasma-MainScript": "code/main.js"
+}

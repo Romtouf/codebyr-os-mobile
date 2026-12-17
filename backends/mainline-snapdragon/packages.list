@@ -1,0 +1,16 @@
+# Codebyr OS Mobile — paquets propres au backend Snapdragon mainline (Mesa Freedreno + ModemManager/QMI).
+mesa-vulkan-drivers
+libgl1-mesa-dri
+libegl-mesa0
+modemmanager
+libqmi-utils
+libmbim-utils
+qrtr-tools
+rmtfs
+tqftpserv
+pd-mapper
+alsa-ucm-conf
+firmware-linux-free
+firmware-qcom-soc
+cryptsetup-initramfs
+unl0kr

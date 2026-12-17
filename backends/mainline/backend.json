@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "nom": "mainline",
+  "type": "mainline",
+  "facteur_forme": "mobile",
+  "bureau": "KDE",
+  "gestionnaire_session": "sddm",
+  "gpu": {
+    "famille": "dri",
+    "montages": ["/dev/dri"],
+    "acl": [
+      { "dossier": "/dev/dri", "motif": "renderD[0-9]{1,3}" }
+    ],
+    "sondes": ["/dev/dri"],
+    "gid": null
+  },
+  "binder": {
+    "actif": false,
+    "montages": [],
+    "acl": [],
+    "sondes": [],
+    "gid": null
+  },
+  "reseau": {
+    "paranoid_gid": null
+  },
+  "seccomp": {
+    "profil_gpu": "mainline",
+    "profil_sans_gpu": "mainline"
+  },
+  "modem": "modemmanager",
+  "audio": "pipewire"
+}

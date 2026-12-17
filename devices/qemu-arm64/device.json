@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "codename": "qemu-arm64",
+  "nom": "QEMU Virt ARM64 (référence)",
+  "architecture": "arm64",
+  "backend": "mainline",
+  "statut": "reference-emulee",
+  "ecran": {
+    "largeur": 540,
+    "hauteur": 1170,
+    "echelle": 1.5
+  },
+  "materiel": {
+    "ram_mo": 4096,
+    "cpus": 4,
+    "disque_go": 8,
+    "gpu": "virtio-gpu-pci",
+    "tactile": "virtio-tablet-pci"
+  },
+  "noyau": {
+    "cmdline": "console=ttyAMA0,115200 root=LABEL=codebyr-root rw apparmor=1 security=apparmor slab_nomerge page_alloc.shuffle=1 init_on_alloc=1 init_on_free=1 systemd.unified_cgroup_hierarchy=1"
+  }
+}

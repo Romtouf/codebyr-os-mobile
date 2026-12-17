@@ -1,0 +1,92 @@
+#!/usr/bin/python3 -I
+# -*- coding: utf-8 -*-
+"""Mode invité mobile — bascule rapide et remise à zéro complète (0700).
+
+Parité PC :
+  · compte invité sans mot de passe utilisable (champ shadow « * », règle PAM SDDM),
+    sans groupes matériels/réseau (netdev/audio/video/plugdev) ;
+  · jamais de compte séparé d'Espace en session invité (géré par compte_dedie.py) ;
+  · effacement complet du dossier /home/invite à la déconnexion / au verrouillage.
+"""
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+
+LIB_DEFAUT = "/usr/share/codebyr"
+if os.environ.get("CODEBYR_LIB", LIB_DEFAUT) not in sys.path:
+    sys.path.insert(0, os.environ.get("CODEBYR_LIB", LIB_DEFAUT))
+
+import comptes  # noqa: E402
+from traduction import _  # noqa: E402
+
+
+def basculer_vers_invite():
+    """Verrouille la session en cours et ouvre l'écran de bascule utilisateur."""
+    loginctl = shutil.which("loginctl")
+    if loginctl:
+        subprocess.run([loginctl, "lock-session"], capture_output=True)
+    dm_tool = shutil.which("dm-tool")
+    if dm_tool:
+        return subprocess.call([dm_tool, "switch-to-user", comptes.COMPTE_INVITE])
+    qdbus = shutil.which("qdbus6") or shutil.which("qdbus")
+    if qdbus:
+        return subprocess.call([qdbus, "org.freedesktop.DisplayManager",
+                                "/org/freedesktop/DisplayManager/Seat0",
+                                "org.freedesktop.DisplayManager.Seat.SwitchToGreeter"])
+    sys.stderr.write(_("Bascule vers le mode invité indisponible sur cette session.\n"))
+    return 1
+
+
+def nettoyer_invite(racine_home="/home/invite", skel="/etc/skel"):
+    """Efface et recrée /home/invite en 0700 (exécuté en root à la déconnexion)."""
+    if os.geteuid() != 0:
+        sys.stderr.write(_("Le nettoyage du compte invité requiert les droits administrateur.\n"))
+        return 2
+    import pwd
+    try:
+        pw = pwd.getpwnam(comptes.COMPTE_INVITE)
+    except KeyError:
+        return 0
+    if os.path.islink(racine_home) or pw.pw_dir != racine_home:
+        sys.stderr.write(_("Dossier invité inattendu, nettoyage refusé.\n"))
+        return 1
+    if os.path.isdir(racine_home) and shutil.rmtree.avoids_symlink_attacks:
+        shutil.rmtree(racine_home)
+    os.makedirs(racine_home, mode=0o700, exist_ok=True)
+    if os.path.isdir(skel):
+        for nom in os.listdir(skel):
+            src = os.path.join(skel, nom)
+            dst = os.path.join(racine_home, nom)
+            if os.path.islink(src):
+                continue
+            if os.path.isdir(src):
+                shutil.copytree(src, dst, symlinks=False)
+            elif os.path.isfile(src):
+                shutil.copy2(src, dst)
+    for base, dirs, fichiers in os.walk(racine_home):
+        os.chown(base, pw.pw_uid, pw.pw_gid)
+        for nom in dirs + fichiers:
+            chemin = os.path.join(base, nom)
+            if not os.path.islink(chemin):
+                os.chown(chemin, pw.pw_uid, pw.pw_gid)
+    os.chmod(racine_home, 0o700)
+    return 0
+
+
+def main(argv=None):
+    analyseur = argparse.ArgumentParser(description="Mode invité Codebyr OS Mobile")
+    groupe = analyseur.add_mutually_exclusive_group(required=True)
+    groupe.add_argument("--basculer", action="store_true",
+                        help="Verrouille et bascule vers la session invité")
+    groupe.add_argument("--nettoyer", action="store_true",
+                        help="Efface intégralement /home/invite (root)")
+    args = analyseur.parse_args(argv)
+    if args.basculer:
+        return basculer_vers_invite()
+    return nettoyer_invite()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

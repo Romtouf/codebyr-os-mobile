@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Security Assistant
+Name[fr]=Assistant de sécurité
+Comment=100% local offline security guide and real-time shield status
+Comment[fr]=Guide de sécurité 100 % local hors ligne et état réel du bouclier
+Exec=/usr/bin/codebyr-mobile-assistant
+Icon=io.codebyr.Assistant
+Terminal=false
+Categories=System;Security;
+Keywords=assistant;help;security;shield;phishing;
+Keywords[fr]=assistant;aide;sécurité;bouclier;hameçonnage;

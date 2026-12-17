@@ -1,0 +1,6 @@
+# Codebyr OS Mobile — paquets spécifiques à Xiaomi Redmi Note 8 Pro (begonia).
+# Le socle générique est dans core/packages.list et la pile Halium MediaTek
+# dans backends/halium-mediatek/{packages.list,halium-packages.list}.
+e2fsprogs
+parted
+systemd-cryptsetup

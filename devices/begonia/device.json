@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "codename": "begonia",
+  "nom": "Xiaomi Redmi Note 8 Pro",
+  "soc": "MediaTek MT6785 (Helio G90T)",
+  "architecture": "arm64",
+  "backend": "halium-mediatek",
+  "halium_version": 10,
+  "statut": "pret-pour-banc-physique",
+  "ecran": {
+    "largeur": 1080,
+    "hauteur": 2340,
+    "echelle": 2.5
+  },
+  "materiel": {
+    "ram_mo": 6144,
+    "gpu": "Mali-G76 MC4 (/dev/mali0)",
+    "modem": "MediaTek RIL / oFono (libgbinder)",
+    "partitions": {
+      "boot": "boot",
+      "rootfs_image": "/data/rootfs.img",
+      "vendor": "vendor",
+      "dtbo": "dtbo"
+    }
+  },
+  "noyau": {
+    "base": "android-mt6785-4.14",
+    "defconfig_source": "arch/arm64/configs/begonia_user_defconfig",
+    "defconfig_fragment": "devices/begonia/kernel/codebyr-begonia.fragment",
+    "defconfig_patch": "devices/begonia/kernel/begonia_user_defconfig.patch",
+    "limites_connues": [
+      "Linux 4.14 sans Landlock ABI 6 (cloison sockets abstraites indisponible ; session Wayland pure sans Xwayland obligatoire)",
+      "Linux 4.14 sans pidfd_open (repli select/poll actif dans codebyr-espace-init)",
+      "AppArmor nécessite recompilation noyau si le noyau Halium d'origine n'active que SELinux"
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Codebyr Seal
+Name[fr]=Sceau Codebyr
+Comment=Switch Spaces and check isolation status
+Comment[fr]=Changer d'Espace et vérifier l'état du bouclier
+Exec=/usr/bin/codebyr-mobile-sceau
+Icon=codebyr-logo
+Terminal=false
+Categories=System;Security;
+Keywords=spaces;isolation;sandbox;security;
+Keywords[fr]=espaces;isolation;blindage;sécurité;

@@ -1,0 +1,16 @@
+# Codebyr OS Mobile — le dépôt de Codebyr ne fournit que les paquets Codebyr Mobile.
+#
+# Tout le reste du système vient de Debian. Priorité -1 sur le reste : apt ne
+# prend aucun paquet système tiers depuis ce dépôt, quelle qu'en soit la version.
+
+Package: *
+Pin: origin "apt.codebyr.dev"
+Pin-Priority: -1
+
+Package: codebyr-mobile-*
+Pin: origin "apt.codebyr.dev"
+Pin-Priority: 500
+
+Package: codebyr-backend-*
+Pin: origin "apt.codebyr.dev"
+Pin-Priority: 500

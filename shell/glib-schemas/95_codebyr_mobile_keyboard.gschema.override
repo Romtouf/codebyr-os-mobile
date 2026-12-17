@@ -1,0 +1,9 @@
+[org.maliit.keyboard.maliit]
+active-language='fr'
+enabled-languages=['fr', 'en']
+theme='BreezeDark'
+stay-hidden=false
+auto-capitalization=true
+auto-completion=false
+predictive-text=false
+spell-checking=false

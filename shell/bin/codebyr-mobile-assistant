@@ -1,0 +1,55 @@
+#!/usr/bin/python3 -I
+# -*- coding: utf-8 -*-
+"""Assistant de sécurité 100 % local — lanceur tactile Codebyr OS Mobile."""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+LIB_DEFAUT = "/usr/share/codebyr"
+LIB_MOBILE = "/usr/share/codebyr/mobile"
+for chemin in (os.environ.get("CODEBYR_LIB", LIB_DEFAUT),
+               os.environ.get("CODEBYR_MOBILE_LIB", LIB_MOBILE)):
+    if chemin and os.path.isdir(chemin) and chemin not in sys.path:
+        sys.path.insert(0, chemin)
+
+import assistant_mobile  # noqa: E402
+from traduction import _  # noqa: E402
+
+QML_ASSISTANT = "/usr/share/codebyr/mobile/qml/Assistant.qml"
+
+
+def main(argv=None):
+    analyseur = argparse.ArgumentParser(description="Assistant de sécurité local Codebyr Mobile")
+    analyseur.add_argument("--etat", action="store_true", help="État sécurité courant en JSON")
+    analyseur.add_argument("--questions", action="store_true", help="Base Q/R locale en JSON")
+    analyseur.add_argument("--rechercher", metavar="MOTS", help="Recherche locale dans la base Q/R")
+    analyseur.add_argument("--textes", action="store_true", help="Libellés traduits en JSON")
+    args = analyseur.parse_args(argv)
+
+    if args.etat:
+        print(json.dumps(assistant_mobile.etat_en_ce_moment(), ensure_ascii=False))
+        return 0
+    if args.questions:
+        print(json.dumps(assistant_mobile.questions_reponses(), ensure_ascii=False))
+        return 0
+    if args.rechercher is not None:
+        print(json.dumps(assistant_mobile.rechercher(args.rechercher), ensure_ascii=False))
+        return 0
+    if args.textes:
+        print(json.dumps(assistant_mobile.textes_ui(), ensure_ascii=False))
+        return 0
+
+    qml = shutil.which("qml6") or shutil.which("qml")
+    if not qml or not os.path.isfile(QML_ASSISTANT):
+        sys.stderr.write(_("Environnement QML indisponible.\n"))
+        return 1
+    env = dict(os.environ)
+    env.setdefault("QT_QPA_PLATFORM", "wayland")
+    return subprocess.call([qml, QML_ASSISTANT], env=env)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

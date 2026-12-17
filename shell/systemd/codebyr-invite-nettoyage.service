@@ -1,0 +1,12 @@
+[Unit]
+Description=Codebyr OS Mobile — remise à zéro du dossier invité au démarrage et à l'arrêt
+Before=sddm.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/codebyr-mobile-invite --nettoyer
+ExecStop=/usr/bin/codebyr-mobile-invite --nettoyer
+
+[Install]
+WantedBy=multi-user.target

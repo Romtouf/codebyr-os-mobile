@@ -1,0 +1,35 @@
+--- a/arch/arm64/configs/begonia_user_defconfig
++++ b/arch/arm64/configs/begonia_user_defconfig
+@@ -1,6 +1,31 @@
++# Codebyr OS Mobile — ajouts Blindage, comptes séparés et pare-feu pour MT6785 (begonia, Linux 4.14).
++# À fusionner via scripts/kconfig/merge_config.sh avec codebyr-begonia.fragment.
++CONFIG_NAMESPACES=y
++CONFIG_USER_NS=y
++CONFIG_PID_NS=y
++CONFIG_NET_NS=y
++CONFIG_IPC_NS=y
++CONFIG_UTS_NS=y
++CONFIG_CGROUPS=y
++CONFIG_MEMCG=y
++CONFIG_CGROUP_PIDS=y
++CONFIG_CGROUP_FREEZER=y
++CONFIG_SECCOMP=y
++CONFIG_SECCOMP_FILTER=y
++CONFIG_FS_POSIX_ACL=y
++CONFIG_TMPFS_POSIX_ACL=y
++CONFIG_TMPFS_XATTR=y
++CONFIG_EXT4_FS_POSIX_ACL=y
++CONFIG_EXT4_FS_SECURITY=y
++CONFIG_EXT4_FS_XATTR=y
++CONFIG_NF_TABLES=y
++CONFIG_NF_TABLES_INET=y
++CONFIG_NFT_CT=y
++CONFIG_NFT_REJECT=y
++CONFIG_NFT_REJECT_INET=y
++CONFIG_SECURITY_APPARMOR=y
++CONFIG_DM_CRYPT=y
++CONFIG_ZRAM=y
++# Recommandé pour supprimer la dépendance GID 3003 (aid_inet) :
++# CONFIG_ANDROID_PARANOID_NETWORK is not set
+ # (Conserver les options Halium existantes : CONFIG_ANDROID_BINDER_IPC=y,
+ #  CONFIG_ASHMEM=y, CONFIG_ION=y, pilotes Mali MT6785 et modem MTK CCCI.)

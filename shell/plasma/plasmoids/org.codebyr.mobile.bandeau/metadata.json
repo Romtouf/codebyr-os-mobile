@@ -1,0 +1,18 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Codebyr OS"
+      }
+    ],
+    "Category": "System Information",
+    "Description": "Zone système permanente et infalsifiable affichant la couleur et le nom de l'Espace actif (vérifié par UID noyau).",
+    "Icon": "codebyr-logo",
+    "Id": "org.codebyr.mobile.bandeau",
+    "License": "GPL-3.0-or-later",
+    "Name": "Bandeau d'Espace Codebyr",
+    "Version": "1.0"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

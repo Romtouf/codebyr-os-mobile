@@ -1,0 +1,9 @@
+# Codebyr OS Mobile — paquets spécifiques à OnePlus 6 (enchilada, SDM845 mainline).
+# Le socle générique vit dans core/packages.list et la pile Snapdragon mainline
+# (Mesa Freedreno, ModemManager/QMI, rmtfs, tqftpserv, pd-mapper, unl0kr) dans
+# backends/mainline-snapdragon/packages.list.
+linux-image-arm64
+e2fsprogs
+parted
+qbootctl
+abootimg

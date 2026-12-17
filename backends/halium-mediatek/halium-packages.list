@@ -1,0 +1,11 @@
+# Paquets de la couche Halium / libhybris (dépôt Droidian / Halium arm64).
+# Installés uniquement quand build-rootfs.sh reçoit --halium-repo <URL>.
+lxc-android
+libhybris
+libhybris-utils
+libegl-hybris
+libgles2-hybris
+libgbinder
+ofono-ril-binder-plugin
+bluebinder
+pulseaudio-module-droid

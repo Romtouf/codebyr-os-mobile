@@ -1,0 +1,136 @@
+#!/usr/bin/python3 -I
+# -*- coding: utf-8 -*-
+"""Menu de partage Jetable, provenance (« Ce fichier m'appartient ») et OTG/SD."""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+LIB_DEFAUT = "/usr/share/codebyr"
+LIB_MOBILE = "/usr/share/codebyr/mobile"
+for chemin in (os.environ.get("CODEBYR_LIB", LIB_DEFAUT),
+               os.environ.get("CODEBYR_MOBILE_LIB", LIB_MOBILE)):
+    if chemin and os.path.isdir(chemin) and chemin not in sys.path:
+        sys.path.insert(0, chemin)
+
+import comptes  # noqa: E402
+import partage_mobile  # noqa: E402
+from traduction import _, n_  # noqa: E402
+
+QML_PROVENANCE = "/usr/share/codebyr/mobile/qml/Provenance.qml"
+
+
+def _notifier(titre, corps):
+    if shutil.which("notify-send"):
+        subprocess.Popen(["notify-send", "--app-name=Codebyr OS Mobile",
+                          "--", titre, corps],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def textes_ui():
+    return {
+        "titre": _("Origine et confiance du fichier"),
+        "adopter": n_("Ce fichier m'appartient", "Ces {n} fichiers m'appartiennent", 1),
+        "ouvrir_jetable": _("Ouvrir en Jetable (hors-ligne)"),
+        "confiance_support": _("Faire confiance à ce support USB/SD"),
+        "retirer_confiance": _("Retirer la confiance à ce support"),
+        "explication_origine": _("Ce fichier provient d'un autre Espace : il s'ouvre sous cloche tant que vous ne confirmez pas qu'il vous appartient."),
+        "explication_support": _("Ce fichier provient d'un support USB-C OTG ou d'une carte SD inconnue : il s'ouvre sous cloche sans réseau."),
+    }
+
+
+def ouvrir_jetable(cible):
+    propre = partage_mobile.nettoyer_cible(cible)
+    if not propre:
+        return 2
+    return subprocess.call(["/usr/bin/codebyr-jetable", propre])
+
+
+def ouvrir_avec_cloche(cible):
+    espace_courant = os.environ.get("CODEBYR_ESPACE", "").strip() or None
+    decision = partage_mobile.decider_ouverture(cible, espace_courant=espace_courant)
+    action = decision["action"]
+    if action == "invalide":
+        return 2
+    if action == "jetable_lien":
+        return subprocess.call(["/usr/bin/codebyr-jetable", decision["cible"]])
+    if action == "jetable_support":
+        _notifier(_("Support externe inconnu — ouvert en Jetable"),
+                  _("Le fichier est examiné sous cloche sans réseau. Vous pouvez accorder votre confiance à ce support si c'est le vôtre."))
+        return subprocess.call(["/usr/bin/codebyr-space", "launch", "jetable",
+                                "--fichier", decision["cible"]])
+    if action == "jetable_provenance":
+        _notifier(_("Fichier venu de l'Espace « %s »") % decision["origine"],
+                  _("Ouvert sous cloche sans réseau. Utilisez « Ce fichier m'appartient » pour l'adopter dans cet Espace."))
+        return subprocess.call(["/usr/bin/codebyr-space", "launch", "jetable",
+                                "--fichier", decision["cible"]])
+    return subprocess.call(["/usr/bin/codebyr-space", "ouvrir", decision["cible"]])
+
+
+def main(argv=None):
+    analyseur = argparse.ArgumentParser(description="Partage Jetable et provenance Codebyr Mobile")
+    groupe = analyseur.add_mutually_exclusive_group(required=True)
+    groupe.add_argument("--jetable", metavar="CIBLE", help="Ouvrir un lien ou fichier en Jetable")
+    groupe.add_argument("--ouvrir", metavar="FICHIER", help="Ouvrir avec contrôle OTG/SD et provenance")
+    groupe.add_argument("--info", metavar="FICHIER", help="Décision d'ouverture en JSON")
+    groupe.add_argument("--adopter", metavar="FICHIER", help="Valider « Ce fichier m'appartient »")
+    groupe.add_argument("--confiance-support", metavar="FICHIER", help="Faire confiance à ce support USB/SD")
+    groupe.add_argument("--retirer-confiance", metavar="FICHIER", help="Retirer la confiance à ce support")
+    groupe.add_argument("--envoyer", nargs=2, metavar=("ESPACE", "FICHIER"),
+                        help="Envoyer un fichier vers un Espace en gardant sa provenance")
+    groupe.add_argument("--dialogue", metavar="FICHIER", help="Ouvrir la feuille tactile de confirmation")
+    groupe.add_argument("--textes", action="store_true", help="Libellés traduits en JSON")
+    args = analyseur.parse_args(argv)
+
+    if args.textes:
+        print(json.dumps(textes_ui(), ensure_ascii=False))
+        return 0
+    if args.jetable:
+        return ouvrir_jetable(args.jetable)
+    if args.ouvrir:
+        return ouvrir_avec_cloche(args.ouvrir)
+    if args.info:
+        espace_courant = os.environ.get("CODEBYR_ESPACE", "").strip() or None
+        print(json.dumps(partage_mobile.decider_ouverture(args.info, espace_courant=espace_courant),
+                         ensure_ascii=False))
+        return 0
+    if args.adopter:
+        espace_courant = os.environ.get("CODEBYR_ESPACE", "").strip()
+        if espace_courant and partage_mobile.adopter_fichier(args.adopter, espace_courant):
+            _notifier(_("Fichier adopté"), _("Ce fichier appartient désormais à cet Espace."))
+            return 0
+        return subprocess.call(["/usr/bin/codebyr-space", "adopter",
+                                partage_mobile.nettoyer_cible(args.adopter)])
+    if args.confiance_support:
+        ok, uuid = partage_mobile.gerer_confiance_support(args.confiance_support, accorder=True)
+        if ok:
+            _notifier(_("Support USB/SD de confiance"),
+                      _("Ce support (%s) s'ouvrira désormais normalement.") % uuid)
+            return 0
+        sys.stderr.write(_("Impossible d'identifier ce support externe.\n"))
+        return 1
+    if args.retirer_confiance:
+        ok, uuid = partage_mobile.gerer_confiance_support(args.retirer_confiance, accorder=False)
+        if ok:
+            _notifier(_("Confiance retirée"),
+                      _("Ce support (%s) s'ouvrira de nouveau en Jetable.") % uuid)
+            return 0
+        return 1
+    if args.envoyer:
+        esp_id, chemin = args.envoyer
+        if not comptes.espace_valide(esp_id):
+            return 2
+        return subprocess.call(["/usr/bin/codebyr-space", "envoyer", esp_id,
+                                partage_mobile.nettoyer_cible(chemin)])
+    qml = shutil.which("qml6") or shutil.which("qml")
+    if not qml or not os.path.isfile(QML_PROVENANCE):
+        return 1
+    env = dict(os.environ, CODEBYR_CIBLE=partage_mobile.nettoyer_cible(args.dialogue))
+    env.setdefault("QT_QPA_PLATFORM", "wayland")
+    return subprocess.call([qml, QML_PROVENANCE], env=env)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

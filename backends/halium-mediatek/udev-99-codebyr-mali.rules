@@ -1,0 +1,9 @@
+# Codebyr OS Mobile — durcissement des droits GPU/mémoire sur backend halium-mediatek.
+#
+# Sur Android / Halium par défaut, /dev/mali0 et /dev/ion sont souvent en 0666 :
+# tout compte Unix pourrait les ouvrir même sans ACL ni groupe graphique.
+# Les ramener en 0660 (root:1003 aid_graphics) fait de la coupure GPU sur
+# Banque, Coffre et Jetable une frontière noyau en plus du bac à sable.
+KERNEL=="mali[0-9]*", OWNER="root", GROUP="1003", MODE="0660"
+KERNEL=="ion", OWNER="root", GROUP="1003", MODE="0660"
+SUBSYSTEM=="dma_heap", OWNER="root", GROUP="1003", MODE="0660"

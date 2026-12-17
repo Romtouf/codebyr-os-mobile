@@ -1,0 +1,1689 @@
+# Codebyr OS — traduction : en.
+#
+# Le texte source est le français écrit dans le code. Ce fichier est mis à
+# jour par « python3 packaging/traductions.py extraire » : n'y ajoutez ni n'y
+# retirez d'entrée à la main, traduisez seulement les « msgstr ».
+
+msgid ""
+msgstr ""
+"Project-Id-Version: Codebyr OS\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: usr/bin/codebyr-space
+msgid "Il reste %d Mo de mémoire pour l'Espace jetable. Évitez d'y télécharger de gros fichiers."
+msgstr "Only %d MB of memory left for the Disposable Space. Avoid downloading large files there."
+
+#: usr/bin/codebyr-space
+msgid "Espace jetable : mémoire limitée"
+msgstr "Disposable Space: limited memory"
+
+#: usr/bin/codebyr-space
+msgid "Espaces disponibles :"
+msgstr "Available Spaces:"
+
+#: usr/bin/codebyr-space
+msgid "Réseau restreint : seul {n} domaine autorisé dans {espace}."
+msgid_plural "Réseau restreint : seuls {n} domaines autorisés dans {espace}."
+msgstr[0] "Restricted network: only {n} domain allowed in {espace}."
+msgstr[1] "Restricted network: only {n} domains allowed in {espace}."
+
+#: usr/bin/codebyr-space
+msgid "Réseau restreint : AUCUN site autorisé dans %s pour l'instant. Ajoutez celui de votre banque dans « Configuration Codebyr »."
+msgstr "Restricted network: NO site allowed in %s yet. Add your bank's site in “Codebyr Settings”."
+
+#: usr/bin/codebyr-space
+msgid "Espace %s : aucun site autorisé"
+msgstr "%s Space: no site allowed"
+
+#: usr/bin/codebyr-space
+msgid "Ouvrez « Configuration Codebyr » pour déclarer votre banque. Tant qu'elle n'est pas déclarée, cet Espace n'ouvre aucun site — c'est voulu."
+msgstr "Open “Codebyr Settings” to declare your bank. Until it is declared, this Space opens no site — that is intentional."
+
+#: usr/bin/codebyr-space
+msgid "Espace %s : ouverture refusée"
+msgstr "%s Space: opening refused"
+
+#: usr/bin/codebyr-space
+msgid "Espace inconnu : %s\n"
+msgstr "Unknown Space: %s\n"
+
+#: usr/bin/codebyr-space
+msgid "Isolation indisponible"
+msgstr "Isolation unavailable"
+
+#: usr/bin/codebyr-space
+msgid "bubblewrap manque : lancement refusé. Réparez le paquet codebyr-tools."
+msgstr "bubblewrap is missing: launch refused. Repair the codebyr-tools package."
+
+#: usr/bin/codebyr-space
+msgid "bubblewrap absent : lancement refusé.\n"
+msgstr "bubblewrap missing: launch refused.\n"
+
+#: usr/bin/codebyr-space
+msgid "Fichier introuvable : lancement refusé.\n"
+msgstr "File not found: launch refused.\n"
+
+#: usr/bin/codebyr-space
+msgid "ses données récentes n'ont pas pu revenir de son compte dédié"
+msgstr "its recent data could not come back from its dedicated account"
+
+#: usr/bin/codebyr-space
+msgid "Aperçus d'images en échec oubliés une fois (Codebyr 1.16.5).\n"
+msgstr "Failed image previews forgotten once (Codebyr 1.16.5).\n"
+
+#: usr/bin/codebyr-space
+msgid "ses données n'ont pas pu le suivre sous son propre compte (elles sont intactes à leur ancien emplacement)"
+msgstr "its data could not follow it to its own account (it is intact in its former location)"
+
+#: usr/bin/codebyr-space
+msgid "son dossier n'a pas pu être préparé (voir le journal)"
+msgstr "its folder could not be prepared (see the log)"
+
+#: usr/bin/codebyr-space
+msgid "Filtre indisponible"
+msgstr "Filter unavailable"
+
+#: usr/bin/codebyr-space
+msgid "Lancement refusé : le réseau restreint ne peut pas être établi."
+msgstr "Launch refused: the restricted network cannot be set up."
+
+#: usr/bin/codebyr-space
+msgid "Ouverture de « {application} » dans l'Espace {espace}…"
+msgstr "Opening “{application}” in the {espace} Space…"
+
+#: usr/bin/codebyr-space
+msgid "Espace %s : ouverture impossible"
+msgstr "%s Space: could not open"
+
+#: usr/bin/codebyr-space
+msgid "Espace jetable détruit."
+msgstr "Disposable Space destroyed."
+
+#: usr/bin/codebyr-space
+msgid "Application incompatible avec cet Espace"
+msgstr "Application incompatible with this Space"
+
+#: usr/bin/codebyr-space
+msgid "{application} ne s'ouvre pas dans {espace}"
+msgstr "{application} does not open in {espace}"
+
+#: usr/bin/codebyr-space
+msgid "Elle pourrait {risque}. Ouvrez-la hors des Espaces, ou activez « Compte séparé » pour {espace} dans Configuration Codebyr : elle y serait bornée au compte de l'Espace."
+msgstr "It could {risque}. Open it outside the Spaces, or turn on “Separate account” for {espace} in Codebyr Settings: it would then be confined to the Space's account."
+
+#: usr/bin/codebyr-space
+msgid "Application Flatpak dans l'Espace %s, sous son compte."
+msgstr "Flatpak application in the %s Space, under its account."
+
+#: usr/bin/codebyr-space
+msgid "Ses accès aux fichiers et au réseau dépendent des permissions de cette application, dans les limites du compte de l'Espace."
+msgstr "Its access to files and network depends on this application's permissions, within the limits of the Space's account."
+
+#: usr/bin/codebyr-space
+msgid "Permissions Flatpak"
+msgstr "Flatpak permissions"
+
+#: usr/bin/codebyr-space
+msgid "Application Flatpak dédiée à %s : permissions Flatpak applicables."
+msgstr "Flatpak application dedicated to %s: Flatpak permissions apply."
+
+#: usr/bin/codebyr-space
+msgid "Installation dédiée ; les accès aux fichiers et au réseau dépendent des permissions de cette application."
+msgstr "Dedicated installation; access to files and network depends on this application's permissions."
+
+#: usr/bin/codebyr-space
+msgid "Note : application Flatpak système — son propre bac à sable Flatpak ; le liseré de l'Espace reste indicatif."
+msgstr "Note: system-wide Flatpak application — its own Flatpak sandbox; the Space's border is only indicative."
+
+#: usr/bin/codebyr-space
+msgid "{application} n'est pas cloisonnée dans {espace}"
+msgstr "{application} is not compartmentalized in {espace}"
+
+#: usr/bin/codebyr-space
+msgid "Cette application est installée pour toute la machine : ses données sont les mêmes dans tous les Espaces. Pour l'isoler, installez-la DANS l'Espace depuis « Configuration Codebyr »."
+msgstr "This application is installed for the whole machine: its data is the same in every Space. To isolate it, install it IN the Space from “Codebyr Settings”."
+
+#: usr/bin/codebyr-space
+msgid "Blindage actif"
+msgstr "Hardening active"
+
+#: usr/bin/codebyr-space
+msgid " · hors-ligne (aucun réseau)"
+msgstr " · offline (no network)"
+
+#: usr/bin/codebyr-space
+msgid "🛡  {detail} dans l'Espace {espace}."
+msgstr "🛡  {detail} in the {espace} Space."
+
+#: usr/bin/codebyr-space
+msgid "🎤 Son et micro coupés dans l'Espace %s."
+msgstr "🎤 Sound and microphone off in the %s Space."
+
+#: usr/bin/codebyr-space
+msgid "Espace {espace} sauvegardé : {archive}"
+msgstr "{espace} Space saved: {archive}"
+
+#: usr/bin/codebyr-space
+msgid "Fermez cet Espace puis restaurez depuis le bureau.\n"
+msgstr "Close this Space, then restore from the desktop.\n"
+
+#: usr/bin/codebyr-space
+msgid "Restauration refusée, anciennes données conservées : %s\n"
+msgstr "Restore refused, previous data kept: %s\n"
+
+#: usr/bin/codebyr-space
+msgid "Espace %s restauré. L'état précédent est conservé dans l'Espace."
+msgstr "%s Space restored. The previous state is kept in the Space."
+
+#: usr/bin/codebyr-space
+msgid "Espace %s refermé, mais pas entièrement rangé (voir « journalctl -t codebyr-uid »).\n"
+msgstr "%s Space closed, but not fully cleaned up (see “journalctl -t codebyr-uid”).\n"
+
+#: usr/bin/codebyr-space
+msgid "Espace %s refermé."
+msgstr "%s Space closed."
+
+#: usr/bin/codebyr-space
+msgid "Espace {espace} : {n} fenêtre fermée."
+msgid_plural "Espace {espace} : {n} fenêtres fermées."
+msgstr[0] "{espace} Space: {n} window closed."
+msgstr[1] "{espace} Space: {n} windows closed."
+
+#: usr/bin/codebyr-space
+msgid "Données de l'Espace %s effacées."
+msgstr "Data of the %s Space erased."
+
+#: usr/bin/codebyr-space
+msgid "Rien à effacer pour %s."
+msgstr "Nothing to erase for %s."
+
+#: usr/bin/codebyr-space
+msgid "L'Espace %s est vide — rien à sauvegarder."
+msgstr "The %s Space is empty — nothing to save."
+
+#: usr/bin/codebyr-space
+msgid "Aucune sauvegarde trouvée pour %s."
+msgstr "No backup found for %s."
+
+#: usr/bin/codebyr-space
+msgid "Archive introuvable : %s\n"
+msgstr "Archive not found: %s\n"
+
+#: usr/bin/codebyr-space
+msgid "Fermez cet Espace puis restaurez depuis le bureau"
+msgstr "Close this Space, then restore from the desktop"
+
+#: usr/bin/codebyr-space
+#: usr/share/codebyr/ordres_espace.py
+msgid "Dossier personnel symbolique refusé"
+msgstr "Symbolic home folder refused"
+
+#: usr/bin/codebyr-space
+msgid "Espace %s restauré."
+msgstr "%s Space restored."
+
+#: usr/bin/codebyr-space
+msgid "Anciennes données conservées : %s"
+msgstr "Previous data kept: %s"
+
+#: usr/bin/codebyr-space
+msgid "La sauvegarde se lance depuis le bureau, pas depuis un Espace.\n"
+msgstr "The backup is started from the desktop, not from a Space.\n"
+
+#: usr/bin/codebyr-space
+msgid "Dossier introuvable : %s\n"
+msgstr "Folder not found: %s\n"
+
+#: usr/bin/codebyr-space
+msgid "Impossible d'écrire dans {dossier} : {raison}\n"
+msgstr "Cannot write to {dossier}: {raison}\n"
+
+#: usr/bin/codebyr-space
+msgid "l'Espace n'a pas pu être lu"
+msgstr "the Space could not be read"
+
+#: usr/bin/codebyr-space
+msgid "Espace {espace} non sauvegardé : {raison}\n"
+msgstr "Space {espace} not backed up: {raison}\n"
+
+#: usr/bin/codebyr-space
+msgid "Réglages non sauvegardés : %s\n"
+msgstr "Settings not backed up: %s\n"
+
+#: usr/bin/codebyr-space
+msgid "Sauvegarde chiffrée : {n} Espace dans {dossier}"
+msgid_plural "Sauvegarde chiffrée : {n} Espaces dans {dossier}"
+msgstr[0] "Encrypted backup: {n} Space in {dossier}"
+msgstr[1] "Encrypted backup: {n} Spaces in {dossier}"
+
+#: usr/bin/codebyr-space
+msgid "Ce fichier ne désigne aucun Espace : %s\n"
+msgstr "This file does not name any Space: %s\n"
+
+#: usr/bin/codebyr-space
+msgid "Restauration refusée : %s\n"
+msgstr "Restore refused: %s\n"
+
+#: usr/bin/codebyr-space
+msgid "Flatpak n'est pas installé.\n"
+msgstr "Flatpak is not installed.\n"
+
+#: usr/bin/codebyr-space
+msgid "Identifiant d'application invalide : %s\n"
+msgstr "Invalid application ID: %s\n"
+
+#: usr/bin/codebyr-space
+msgid "Installation de {application} dans l'Espace {espace}, sous son compte (le téléchargement peut être long)..."
+msgstr "Installing {application} in the {espace} Space, under its account (the download may take a while)..."
+
+#: usr/bin/codebyr-space
+msgid "« {application} » installée dans l'Espace {espace}."
+msgstr "“{application}” installed in the {espace} Space."
+
+#: usr/bin/codebyr-space
+msgid "Installation de « {application} » dans l'Espace {espace}…"
+msgstr "Installing “{application}” in the {espace} Space…"
+
+#: usr/bin/codebyr-space
+msgid "Échec de l'installation de %s.\n"
+msgstr "Installation of %s failed.\n"
+
+#: usr/bin/codebyr-space
+msgid "« {application} » ajoutée au menu de l'Espace {espace}."
+msgstr "“{application}” added to the {espace} Space menu."
+
+#: usr/bin/codebyr-space
+msgid "Applications de l'Espace %s :"
+msgstr "Applications of the %s Space:"
+
+#: usr/bin/codebyr-space
+msgid "« {application} » retirée de l'Espace {espace}."
+msgstr "“{application}” removed from the {espace} Space."
+
+#: usr/bin/codebyr-space
+msgid "Nom d'Espace vide.\n"
+msgstr "Empty Space name.\n"
+
+#: usr/bin/codebyr-space
+msgid "Couleur invalide : %r (attendu : #RRGGBB).\n"
+msgstr "Invalid color: %r (expected: #RRGGBB).\n"
+
+#: usr/bin/codebyr-space
+msgid "Espace « {espace} » créé ({couleur})."
+msgstr "“{espace}” Space created ({couleur})."
+
+#: usr/bin/codebyr-space
+msgid "L'Espace intégré « %s » ne peut pas être supprimé.\n"
+msgstr "The built-in “%s” Space cannot be deleted.\n"
+
+#: usr/bin/codebyr-space
+msgid "Compte de l'Espace %s pas entièrement retiré (voir « journalctl -t codebyr-uid »).\n"
+msgstr "Account of the %s Space not fully removed (see “journalctl -t codebyr-uid”).\n"
+
+#: usr/bin/codebyr-space
+msgid "Espace introuvable : %s"
+msgstr "Space not found: %s"
+
+#: usr/bin/codebyr-space
+msgid "Espace supprimé : %s"
+msgstr "Space deleted: %s"
+
+#: usr/bin/codebyr-space
+msgid "Vos réglages ne contiennent déjà que des différences. Rien à faire."
+msgstr "Your settings already contain only differences. Nothing to do."
+
+#: usr/bin/codebyr-space
+msgid "Réglages nettoyés : {n} valeur recopiée du système retirée."
+msgid_plural "Réglages nettoyés : {n} valeurs recopiées du système retirées."
+msgstr[0] "Settings cleaned up: {n} value copied from the system removed."
+msgstr[1] "Settings cleaned up: {n} values copied from the system removed."
+
+#: usr/bin/codebyr-space
+msgid "Vos choix personnels sont intacts ; les valeurs par défaut vous atteindront de nouveau."
+msgstr "Your personal choices are intact; default values will reach you again."
+
+#: usr/bin/codebyr-space
+msgid "Boîte d'envoi indisponible : cet Espace a été ouvert par une version antérieure\nde Codebyr. Fermez-le et rouvrez-le.\n"
+msgstr "Outbox unavailable: this Space was opened by an earlier version\nof Codebyr. Close it and open it again.\n"
+
+#: usr/bin/codebyr-space
+msgid "Copie impossible (%s)\n"
+msgstr "Could not copy (%s)\n"
+
+#: usr/bin/codebyr-space
+msgid "Envoi impossible"
+msgstr "Could not send"
+
+#: usr/bin/codebyr-space
+msgid "Le fichier n'a pas pu être remis à %s."
+msgstr "The file could not be delivered to %s."
+
+#: usr/bin/codebyr-space
+msgid "En route vers %s"
+msgstr "On its way to %s"
+
+#: usr/bin/codebyr-space
+msgid "Le fichier y sera déposé dans « %s » à la prochaine ouverture de cet Espace."
+msgstr "The file will be placed in “%s” the next time this Space opens."
+
+#: usr/bin/codebyr-space
+msgid "Déposé pour %s — remis à la prochaine ouverture de cet Espace."
+msgstr "Left for %s — delivered the next time this Space opens."
+
+#: usr/bin/codebyr-space
+msgid "L'Espace %s n'a pas encore été ouvert sous son propre compte : ouvrez-le une première fois.\n"
+msgstr "The %s Space has not been opened under its own account yet: open it once first.\n"
+
+#: usr/bin/codebyr-space
+msgid "Envoi impossible pour l'instant"
+msgstr "Cannot send yet"
+
+#: usr/bin/codebyr-space
+msgid "Ouvrez une première fois l'Espace %s, puis renvoyez le fichier."
+msgstr "Open the %s Space once, then send the file again."
+
+#: usr/bin/codebyr-space
+msgid "Le fichier n'a pas pu être déposé pour %s."
+msgstr "The file could not be left for %s."
+
+#: usr/bin/codebyr-space
+msgid "Le fichier sera dans le dossier « %s » à la prochaine ouverture de cet Espace."
+msgstr "The file will be in the “%s” folder the next time this Space opens."
+
+#: usr/bin/codebyr-space
+msgid "Déposé pour {espace} — dans « {dossier} » à sa prochaine ouverture."
+msgstr "Left for {espace} — in “{dossier}” the next time it opens."
+
+#: usr/bin/codebyr-space
+msgid "Un Espace jetable ne conserve rien : utilisez plutôt « codebyr-space launch %s --fichier … ».\n"
+msgstr "A Disposable Space keeps nothing: use “codebyr-space launch %s --fichier …” instead.\n"
+
+#: usr/bin/codebyr-space
+msgid "Fichier introuvable (ou ce n'est pas un fichier) : %s\n"
+msgstr "File not found (or not a file): %s\n"
+
+#: usr/bin/codebyr-space
+msgid "Le fichier n'a pas pu être copié dans %s."
+msgstr "The file could not be copied into %s."
+
+#: usr/bin/codebyr-space
+msgid "Envoyé dans %s"
+msgstr "Sent to %s"
+
+#: usr/bin/codebyr-space
+msgid "Le fichier vous attend dans le dossier « %s » de cet Espace."
+msgstr "The file is waiting for you in this Space's “%s” folder."
+
+#: usr/bin/codebyr-space
+msgid "Copié dans {espace} → {dossier}/{fichier}"
+msgstr "Copied into {espace} → {dossier}/{fichier}"
+
+#: usr/bin/codebyr-space
+msgid "Fichier introuvable : %s\n"
+msgstr "File not found: %s\n"
+
+#: usr/bin/codebyr-space
+msgid "Sur une clé USB ou un disque externe inconnu : ce fichier s'ouvre sous cloche."
+msgstr "On an unknown USB stick or external disk: this file opens in quarantine."
+
+#: usr/bin/codebyr-space
+msgid "Sur une clé USB ou un disque externe de confiance."
+msgstr "On a trusted USB stick or external disk."
+
+#: usr/bin/codebyr-space
+msgid "Origine inconnue — ce fichier n'a jamais transité par un Espace,\nou il a perdu sa marque (clé USB, pièce jointe, partage réseau)."
+msgstr "Unknown origin — this file never went through a Space,\nor it lost its mark (USB stick, attachment, network share)."
+
+#: usr/bin/codebyr-space
+msgid "Vient de l'Espace : %s"
+msgstr "Comes from the Space: %s"
+
+#: usr/bin/codebyr-space
+msgid "Vous êtes dans %s : l'ouvrir ici ferait franchir une frontière."
+msgstr "You are in %s: opening it here would cross a boundary."
+
+#: usr/bin/codebyr-space
+msgid "Ouvert sous cloche"
+msgstr "Opened in quarantine"
+
+#: usr/bin/codebyr-space
+msgid "Ce fichier vient de l'Espace %s. Il s'ouvre isolé et sans réseau, et disparaîtra à la fermeture."
+msgstr "This file comes from the %s Space. It opens isolated and without network, and will disappear when closed."
+
+#: usr/bin/codebyr-space
+msgid "Ce document est sur une clé USB ou un disque externe que vous n'avez pas déclaré de confiance. Il s'ouvre isolé et sans réseau, et vos modifications ne seront pas gardées. Si cette clé est la vôtre : clic droit sur le fichier, « Faire confiance à cette clé »."
+msgstr "This document is on a USB stick or external disk you have not marked as trusted. It opens isolated and without network, and your changes will not be kept. If this stick is yours: right-click the file, “Trust this stick”."
+
+#: usr/bin/codebyr-space
+msgid "Ouverture refusée"
+msgstr "Opening refused"
+
+#: usr/bin/codebyr-space
+msgid "Le Jetable est indisponible. Le fichier reste fermé."
+msgstr "Disposable is unavailable. The file stays closed."
+
+#: usr/bin/codebyr-space
+msgid "Aucune application pour ce document"
+msgstr "No application for this document"
+
+#: usr/bin/codebyr-space
+msgid "Aucune application installée ne sait ouvrir ce type de document. Vous pouvez en installer une depuis Logiciels."
+msgstr "No installed application can open this type of document. You can install one from Software."
+
+#: usr/bin/codebyr-space
+msgid "La confiance envers une clé se donne depuis le bureau, pas depuis un Espace.\n"
+msgstr "Trust in a stick is given from the desktop, not from a Space.\n"
+
+#: usr/bin/codebyr-space
+msgid "Ce fichier n'est pas sur une clé USB ni sur un disque externe : rien à faire."
+msgstr "This file is not on a USB stick or an external disk: nothing to do."
+
+#: usr/bin/codebyr-space
+msgid "Cette clé ne donne pas d'identifiant : Codebyr ne peut pas s'en souvenir. Ses documents continueront de s'ouvrir sous cloche."
+msgstr "This stick gives no identifier: Codebyr cannot remember it. Its documents will keep opening in quarantine."
+
+#: usr/bin/codebyr-space
+msgid "Clé impossible à reconnaître"
+msgstr "Stick cannot be recognised"
+
+#: usr/bin/codebyr-space
+msgid "Les documents de cette clé s'ouvriront désormais normalement. Pour revenir en arrière : clic droit, « Ne plus faire confiance à cette clé »."
+msgstr "Documents on this stick will now open normally. To undo: right-click, “Stop trusting this stick”."
+
+#: usr/bin/codebyr-space
+msgid "Clé de confiance"
+msgstr "Trusted stick"
+
+#: usr/bin/codebyr-space
+msgid "Cette clé n'était pas de confiance : rien à faire."
+msgstr "This stick was not trusted: nothing to do."
+
+#: usr/bin/codebyr-space
+msgid "Les documents de cette clé s'ouvriront de nouveau sous cloche."
+msgstr "Documents on this stick will open in quarantine again."
+
+#: usr/bin/codebyr-space
+msgid "Clé à nouveau inconnue"
+msgstr "Stick unknown again"
+
+#: usr/bin/codebyr-space
+msgid "Adopter n'a de sens que DANS un Espace : c'est là qu'un fichier peut appartenir\nà quelque part. Lancez cette commande depuis l'Espace où vous voulez le garder.\n"
+msgstr "Adopting only makes sense INSIDE a Space: that is where a file can belong\nsomewhere. Run this command from the Space where you want to keep it.\n"
+
+#: usr/bin/codebyr-space
+msgid "Ce fichier est déjà chez lui : rien à faire."
+msgstr "This file is already at home: nothing to do."
+
+#: usr/bin/codebyr-space
+msgid "Marque impossible à écrire (système de fichiers sans attributs étendus ?).\n"
+msgstr "Could not write the mark (file system without extended attributes?).\n"
+
+#: usr/bin/codebyr-space
+msgid "Adopté dans %s : ce fichier s'ouvrira désormais normalement ici."
+msgstr "Adopted in %s: this file will now open normally here."
+
+#: usr/bin/codebyr-space
+msgid "(Il redeviendra étranger si vous l'envoyez vers un autre Espace.)"
+msgstr "(It will become foreign again if you send it to another Space.)"
+
+#: usr/bin/codebyr-space
+msgid "Espace {espace} — {n} fichier au total."
+msgid_plural "Espace {espace} — {n} fichiers au total."
+msgstr[0] "{espace} Space — {n} file in total."
+msgstr[1] "{espace} Space — {n} files in total."
+
+#: usr/bin/codebyr-space
+msgid "Aucun fichier venu d'un autre Espace."
+msgstr "No file from another Space."
+
+#: usr/bin/codebyr-space
+msgid "\nCes fichiers ont franchi une frontière. Pour en examiner un sous cloche :\n  codebyr-space launch %s --fichier <chemin>"
+msgstr "\nThese files crossed a boundary. To examine one in quarantine:\n  codebyr-space launch %s --fichier <path>"
+
+#: usr/bin/codebyr-space
+msgid "Action inconnue : %s\n"
+msgstr "Unknown action: %s\n"
+
+#: usr/bin/codebyr-space
+msgid "Actions : %s\n"
+msgstr "Actions: %s\n"
+
+#: usr/bin/codebyr-space
+msgid "Usage : codebyr-space %s\n"
+msgstr "Usage: codebyr-space %s\n"
+
+#: usr/bin/codebyr-space
+msgid "Geste pas encore disponible"
+msgstr "Action not available yet"
+
+#: usr/bin/codebyr-space
+msgid "Opération interrompue"
+msgstr "Operation interrupted"
+
+#: usr/bin/codebyr-space
+msgid "Un accès sûr aux données n'a pas pu être établi. Consultez le terminal pour le détail."
+msgstr "Safe access to the data could not be established. See the terminal for details."
+
+#: usr/bin/codebyr-verifier
+msgid "Usage : codebyr-verifier <SHA256SUMS> [SHA256SUMS.asc]"
+msgstr "Usage: codebyr-verifier <SHA256SUMS> [SHA256SUMS.asc]"
+
+#: usr/bin/codebyr-verifier
+msgid "Fichier introuvable : {fichier}"
+msgstr "File not found: {fichier}"
+
+#: usr/bin/codebyr-verifier
+msgid "gpg absent."
+msgstr "gpg is missing."
+
+#: usr/bin/codebyr-verifier
+msgid "Clé de signature attendue : {empreinte}"
+msgstr "Expected signing key: {empreinte}"
+
+#: usr/bin/codebyr-verifier
+msgid "Vérification de la signature…"
+msgstr "Checking the signature…"
+
+#: usr/bin/codebyr-verifier
+msgid "Signature authentique (Codebyr OS)."
+msgstr "Authentic signature (Codebyr OS)."
+
+#: usr/bin/codebyr-verifier
+msgid "SIGNATURE INVALIDE — n'utilisez PAS ce fichier."
+msgstr "INVALID SIGNATURE — do NOT use this file."
+
+#: usr/bin/codebyr-verifier
+msgid "Vérification de l'empreinte du fichier…"
+msgstr "Checking the file's checksum…"
+
+#: usr/bin/codebyr-verifier
+msgid "Tout est bon : le téléchargement est authentique et intact."
+msgstr "All good: the download is authentic and intact."
+
+#: usr/bin/codebyr-verifier
+msgid "Empreinte incorrecte — fichier corrompu ou altéré."
+msgstr "Wrong checksum — file corrupted or tampered with."
+
+#: usr/share/codebyr/archives.py
+msgid "Archive trop volumineuse (100 000 entrées / 20 Gio maximum)"
+msgstr "Archive too large (100,000 entries / 20 GiB maximum)"
+
+#: usr/share/codebyr/archives.py
+msgid "Archive contenant un fichier spécial"
+msgstr "Archive contains a special file"
+
+#: usr/share/codebyr/autotest.py
+msgid "l'extension n'est pas installée"
+msgstr "the extension is not installed"
+
+#: usr/share/codebyr/autotest.py
+msgid "python3-nautilus absent — l'extension n'est jamais chargée"
+msgstr "python3-nautilus missing — the extension is never loaded"
+
+#: usr/share/codebyr/autotest.py
+msgid "extension présente et greffon installé"
+msgstr "extension present and plugin installed"
+
+#: usr/share/codebyr/autotest.py
+msgid "lanceur de partage Jetable absent"
+msgstr "Disposable share launcher missing"
+
+#: usr/share/codebyr/autotest.py
+msgid "profil matériel backend invalide ou corrompu"
+msgstr "invalid or corrupted hardware backend profile"
+
+#: usr/share/codebyr/autotest.py
+msgid "ouverture Jetable et profil matériel en place"
+msgstr "Disposable opener and hardware profile in place"
+
+#: usr/share/codebyr/autotest.py
+msgid "pas de compte invité sur ce poste"
+msgstr "no guest account on this computer"
+
+#: usr/share/codebyr/autotest.py
+msgid "aucun mot de passe ne fonctionne (session locale seule)"
+msgstr "no password works (local session only)"
+
+#: usr/share/codebyr/autotest.py
+msgid "le compte invité a un mot de passe utilisable"
+msgstr "the guest account has a usable password"
+
+#: usr/share/codebyr/autotest.py
+msgid "l'invité est encore dans : {groupes}"
+msgstr "the guest is still in: {groupes}"
+
+#: usr/share/codebyr/autotest.py
+msgid "ni réseau de la machine, ni micro, ni caméra hors de sa session"
+msgstr "no machine network, microphone or camera outside its session"
+
+#: usr/share/codebyr/autotest.py
+msgid "lisible par d'autres comptes : {dossiers}"
+msgid_plural "lisibles par d'autres comptes : {dossiers}"
+msgstr[0] "readable by other accounts: {dossiers}"
+msgstr[1] "readable by other accounts: {dossiers}"
+
+#: usr/share/codebyr/autotest.py
+msgid "aucun dossier personnel à vérifier"
+msgstr "no home folder to check"
+
+#: usr/share/codebyr/autotest.py
+msgid "{n} dossier personnel, privé"
+msgid_plural "{n} dossiers personnels, tous privés"
+msgstr[0] "{n} home folder, private"
+msgstr[1] "{n} home folders, all private"
+
+#: usr/share/codebyr/autotest.py
+msgid "trousseau illisible ou vide"
+msgstr "keyring unreadable or empty"
+
+#: usr/share/codebyr/autotest.py
+msgid "connaît la sous-clé de signature en cours"
+msgstr "knows the current signing subkey"
+
+#: usr/share/codebyr/autotest.py
+msgid "ignore la sous-clé %s… — les mises à jour vont cesser"
+msgstr "does not know subkey %s… — updates will stop"
+
+#: usr/share/codebyr/autotest.py
+msgid "APT::Periodic::Unattended-Upgrade n'est pas à \"1\""
+msgstr "APT::Periodic::Unattended-Upgrade is not set to \"1\""
+
+#: usr/share/codebyr/autotest.py
+msgid "réglage présent mais la minuterie apt-daily est inactive"
+msgstr "setting present but the apt-daily timer is inactive"
+
+#: usr/share/codebyr/autotest.py
+msgid "réglage et minuterie en place"
+msgstr "setting and timer in place"
+
+#: usr/share/codebyr/autotest.py
+msgid "espaces de noms utilisateur"
+msgstr "user namespaces"
+
+#: usr/share/codebyr/autotest.py
+msgid "manque : {elements}"
+msgstr "missing: {elements}"
+
+#: usr/share/codebyr/autotest.py
+msgid "bubblewrap, espaces de noms et bus privé disponibles"
+msgstr "bubblewrap, namespaces and private bus available"
+
+#: usr/share/codebyr/autotest.py
+msgid "processeur ni Intel ni AMD : sans objet"
+msgstr "neither an Intel nor an AMD processor: not applicable"
+
+#: usr/share/codebyr/autotest.py
+msgid "{paquet} installé"
+msgstr "{paquet} installed"
+
+#: usr/share/codebyr/autotest.py
+msgid "{paquet} absent — sudo apt install {paquet}"
+msgstr "{paquet} missing — sudo apt install {paquet}"
+
+#: usr/share/codebyr/autotest.py
+msgid "aucun en attente"
+msgstr "none pending"
+
+#: usr/share/codebyr/autotest.py
+msgid "redémarrez pour appliquer : {paquets}"
+msgstr "restart to apply: {paquets}"
+
+#: usr/share/codebyr/autotest.py
+msgid "redémarrez pour appliquer une mise à jour"
+msgstr "restart to apply an update"
+
+#: usr/share/codebyr/autotest.py
+msgid "Clic droit « Ouvrir en Jetable »"
+msgstr "Right-click “Open in Disposable”"
+
+#: usr/share/codebyr/autotest.py
+msgid "Compte invité sans mot de passe"
+msgstr "Guest account without password"
+
+#: usr/share/codebyr/autotest.py
+msgid "Invité sans accès au matériel"
+msgstr "Guest without hardware access"
+
+#: usr/share/codebyr/autotest.py
+msgid "Dossiers personnels privés"
+msgstr "Private home folders"
+
+#: usr/share/codebyr/autotest.py
+msgid "Trousseau à jour pour les mises à jour"
+msgstr "Up-to-date keyring for updates"
+
+#: usr/share/codebyr/autotest.py
+msgid "Mises à jour automatiques armées"
+msgstr "Automatic updates armed"
+
+#: usr/share/codebyr/autotest.py
+msgid "Bac à sable opérationnel"
+msgstr "Sandbox operational"
+
+#: usr/share/codebyr/autotest.py
+msgid "Microcode du processeur"
+msgstr "Processor microcode"
+
+#: usr/share/codebyr/autotest.py
+msgid "Redémarrage en attente"
+msgstr "Pending restart"
+
+#: usr/share/codebyr/autotest.py
+msgid "Cet autotest porte sur LE POSTE, et doit être lancé depuis le bureau."
+msgstr "This self-test is about THE COMPUTER, and must be run from the desktop."
+
+#: usr/share/codebyr/autotest.py
+msgid "Vous êtes dans l'Espace « %s » : les fichiers lus seraient ceux du bac à sable,"
+msgstr "You are in the “%s” Space: the files read would be those of the sandbox,"
+
+#: usr/share/codebyr/autotest.py
+msgid "et « sudo » y est volontairement impossible."
+msgstr "and “sudo” is deliberately impossible there."
+
+#: usr/share/codebyr/autotest.py
+#: usr/share/codebyr/bac_a_sable.py
+msgid "Ouvrez un terminal ordinaire du bureau et relancez."
+msgstr "Open an ordinary desktop terminal and run it again."
+
+#: usr/share/codebyr/autotest.py
+msgid "Autotest du poste — ce qui est mesuré sur cette machine, pas ce qui est promis.\n"
+msgstr "Computer self-test — what is measured on this machine, not what is promised.\n"
+
+#: usr/share/codebyr/autotest.py
+msgid "{n} contrôle en échec."
+msgid_plural "{n} contrôles en échec."
+msgstr[0] "{n} check failed."
+msgstr[1] "{n} checks failed."
+
+#: usr/share/codebyr/autotest.py
+msgid "Ce sont des défauts qui ne se voient pas\nà l'usage : un poste concerné se comporte exactement comme un poste sain."
+msgstr "These are defects you cannot see\nin use: an affected computer behaves exactly like a healthy one."
+
+#: usr/share/codebyr/autotest.py
+msgid "Tout ce qui a pu être mesuré est conforme."
+msgstr "Everything that could be measured is compliant."
+
+#: usr/share/codebyr/autotest.py
+msgid "Relancez avec sudo\npour les contrôles qui demandent les droits d'administration."
+msgstr "Run it again with sudo\nfor the checks that need administrator rights."
+
+#: usr/share/codebyr/autotest.py
+msgid "Tout est conforme."
+msgstr "Everything is compliant."
+
+#: usr/share/codebyr/bac_a_sable.py
+msgid "Codebyr : plafonds mémoire/processus indisponibles (session systemd utilisateur absente).\n"
+msgstr "Codebyr: memory/process limits unavailable (no systemd user session).\n"
+
+#: usr/share/codebyr/bac_a_sable.py
+msgid "Capacités d'isolation de cette machine :"
+msgstr "Isolation capabilities of this machine:"
+
+#: usr/share/codebyr/bac_a_sable.py
+msgid "Niveau : Blindage disponible (bac à sable + coupure réseau)."
+msgstr "Level: Hardening available (sandbox + network cut-off)."
+
+#: usr/share/codebyr/bac_a_sable.py
+msgid "Niveau : Blindage bloqué (espaces de noms utilisateur refusés par le noyau)."
+msgstr "Level: Shielding blocked (unprivileged user namespaces refused by the kernel)."
+
+#: usr/share/codebyr/bac_a_sable.py
+msgid "Niveau : réduit (dossiers séparés seulement)."
+msgstr "Level: reduced (separate folders only)."
+
+#: usr/share/codebyr/bac_a_sable.py
+msgid "Bus de session de l'hôte joignable"
+msgstr "Host session bus reachable"
+
+#: usr/share/codebyr/bac_a_sable.py
+msgid "Bus système joignable"
+msgstr "System bus reachable"
+
+#: usr/share/codebyr/bac_a_sable.py
+msgid "Serveur X11 de l'hôte joignable"
+msgstr "Host X11 server reachable"
+
+#: usr/share/codebyr/bac_a_sable.py
+msgid "Son et micro (PipeWire)"
+msgstr "Sound and microphone (PipeWire)"
+
+#: usr/share/codebyr/bac_a_sable.py
+msgid "Carte graphique (accès direct)"
+msgstr "Graphics card (direct access)"
+
+#: usr/share/codebyr/bac_a_sable.py
+msgid "Accès au réseau"
+msgstr "Network access"
+
+#: usr/share/codebyr/bac_a_sable.py
+msgid "Dossier personnel bien isolé"
+msgstr "Home folder properly isolated"
+
+#: usr/share/codebyr/bac_a_sable.py
+msgid "Espace ordinaire"
+msgstr "Ordinary Space"
+
+#: usr/share/codebyr/bac_a_sable.py
+msgid "Espace blindé (Navigation)"
+msgstr "Hardened Space (Browsing)"
+
+#: usr/share/codebyr/bac_a_sable.py
+msgid "Espace blindé, sans micro ni carte graphique (Banque)"
+msgstr "Hardened Space, without microphone or graphics card (Bank)"
+
+#: usr/share/codebyr/bac_a_sable.py
+msgid "Lien en Jetable"
+msgstr "Link in Disposable"
+
+#: usr/share/codebyr/bac_a_sable.py
+msgid "Pièce jointe en Jetable"
+msgstr "Attachment in Disposable"
+
+#: usr/share/codebyr/bac_a_sable.py
+msgid "bubblewrap absent : aucun bac à sable à vérifier.\n"
+msgstr "bubblewrap missing: no sandbox to check.\n"
+
+#: usr/share/codebyr/bac_a_sable.py
+msgid "Cette vérification doit être lancée DEPUIS LE BUREAU, pas depuis un Espace."
+msgstr "This check must be run FROM THE DESKTOP, not from a Space."
+
+#: usr/share/codebyr/bac_a_sable.py
+msgid "Vous êtes dans « %s » : la sonde s'exécuterait dans un bac à sable imbriqué,"
+msgstr "You are in “%s”: the probe would run in a nested sandbox,"
+
+#: usr/share/codebyr/bac_a_sable.py
+msgid "et mesurerait les restrictions de cet Espace, pas celles qu'on veut vérifier."
+msgstr "and would measure this Space's restrictions, not the ones we want to check."
+
+#: usr/share/codebyr/bac_a_sable.py
+msgid "Vérification de l'isolation — une sonde est lancée dans un vrai bac à sable.\n"
+msgstr "Isolation check — a probe is launched in a real sandbox.\n"
+
+#: usr/share/codebyr/compte_dedie.py
+msgid "son identifiant « {identifiant} » ne peut pas nommer un compte : il doit commencer par une lettre et tenir en {n} caractères. Supprimez-le puis recréez-le, ou désactivez « Compte séparé » pour lui dans Configuration Codebyr"
+msgstr "its identifier “{identifiant}” cannot name an account: it must start with a letter and fit in {n} characters. Delete it and create it again, or turn off “Separate account” for it in Codebyr Settings"
+
+#: usr/share/codebyr/compte_dedie.py
+msgid "L'Espace {espace} tourne sous son propre compte : Codebyr ne sait pas encore {geste}. Retirez « \"compte\": \"dedie\" » de son réglage pour retrouver ce geste."
+msgstr "The {espace} Space runs under its own account: Codebyr cannot {geste} yet. Remove “\"compte\": \"dedie\"” from its setting to get this action back."
+
+#: usr/share/codebyr/compte_dedie.py
+msgid "le service des comptes d'Espaces n'est pas installé sur cette machine"
+msgstr "the Space accounts service is not installed on this machine"
+
+#: usr/share/codebyr/compte_dedie.py
+msgid "le service des comptes d'Espaces ne répond pas (%s)"
+msgstr "the Space accounts service is not responding (%s)"
+
+#: usr/share/codebyr/compte_dedie.py
+msgid "le service a refusé d'ouvrir cet Espace (%s)"
+msgstr "the service refused to open this Space (%s)"
+
+#: usr/share/codebyr/compte_dedie.py
+msgid "le service des comptes date d'avant la mise à jour ; déconnectez-vous et reconnectez-vous"
+msgstr "the accounts service predates the update; log out and log back in"
+
+#: usr/share/codebyr/compte_dedie.py
+msgid "le service des comptes d'Espaces n'est pas installé"
+msgstr "the Space accounts service is not installed"
+
+#: usr/share/codebyr/compte_dedie.py
+msgid "l'Espace ne répond pas (%s)"
+msgstr "the Space is not responding (%s)"
+
+#: usr/share/codebyr/compte_dedie.py
+msgid "l'Espace a refusé la commande (%s)"
+msgstr "the Space refused the command (%s)"
+
+#: usr/share/codebyr/fichiers_surs.py
+msgid "Accès sécurisé disponible uniquement sous Linux"
+msgstr "Secure access available on Linux only"
+
+#: usr/share/codebyr/fichiers_surs.py
+msgid "Fichier spécial ou lien dur refusé"
+msgstr "Special file or hard link refused"
+
+#: usr/share/codebyr/fichiers_surs.py
+msgid "Trop de fichiers du même nom"
+msgstr "Too many files with the same name"
+
+#: usr/share/codebyr/filtre_syscalls.py
+msgid "Profil seccomp inconnu : %s"
+msgstr "Unknown seccomp profile: %s"
+
+#: usr/share/codebyr/filtre_syscalls.py
+msgid "Blindage indisponible : %s"
+msgstr "Hardening unavailable: %s"
+
+#: usr/share/codebyr/navigateur.py
+msgid "Bouclier anti-hameçonnage : {n} domaine de banque protégé."
+msgid_plural "Bouclier anti-hameçonnage : {n} domaines de banque protégés."
+msgstr[0] "Anti-phishing shield: {n} bank domain protected."
+msgstr[1] "Anti-phishing shield: {n} bank domains protected."
+
+#: usr/share/codebyr/ordres_espace.py
+msgid "Espace %s : déménagement de ses données"
+msgstr "%s Space: moving its data"
+
+#: usr/share/codebyr/ordres_espace.py
+msgid "Première ouverture sous son propre compte : ses fichiers le suivent. Rien n'est effacé. Cela peut prendre un moment."
+msgstr "First opening under its own account: its files follow it. Nothing is erased. This may take a moment."
+
+#: usr/share/codebyr/ordres_espace.py
+msgid "Données de {espace} revenues de son compte dédié ; état précédent conservé : {sauvegarde}."
+msgstr "Data of {espace} back from its dedicated account; previous state kept: {sauvegarde}."
+
+#: usr/share/codebyr/ordres_espace.py
+msgid "Données de {espace} revenues de son compte dédié."
+msgstr "Data of {espace} back from its dedicated account."
+
+#: usr/share/codebyr/page_blocage.py
+msgid "Site bloqué — Codebyr"
+msgstr "Site blocked — Codebyr"
+
+#: usr/share/codebyr/page_blocage.py
+msgid "Espace à réseau restreint"
+msgstr "Restricted-network Space"
+
+#: usr/share/codebyr/page_blocage.py
+msgid "Ce site mène à votre réseau local"
+msgstr "This site leads to your local network"
+
+#: usr/share/codebyr/page_blocage.py
+msgid "<code>%s</code> est autorisé, mais son adresse désigne cette machine ou un appareil de votre réseau — box, imprimante, NAS — et non un site Internet.<br><br>Un Espace à réseau restreint n'y a jamais accès : c'est ce qui empêche un nom de domaine détourné de servir de passage vers vos autres appareils."
+msgstr "<code>%s</code> is allowed, but its address points to this machine or to a device on your network — router, printer, NAS — not to an Internet site.<br><br>A restricted-network Space never has access to it: that is what stops a hijacked domain name from serving as a gateway to your other devices."
+
+#: usr/share/codebyr/page_blocage.py
+msgid "Ce site n'est pas celui de votre banque"
+msgstr "This is not your bank's site"
+
+#: usr/share/codebyr/page_blocage.py
+msgid "L'Espace Banque ne peut joindre que les adresses que vous avez déclarées. <code>%s</code> n'en fait pas partie.<br><br>Si votre banque a réellement besoin de ce site pour fonctionner, ouvrez <b>Configuration Codebyr</b> : il vous sera proposé dans la liste des sites bloqués."
+msgstr "The Bank Space can only reach the addresses you have declared. <code>%s</code> is not one of them.<br><br>If your bank really needs this site to work, open <b>Codebyr Settings</b>: it will be offered to you in the list of blocked sites."
+
+#: usr/share/codebyr/page_blocage.py
+msgid "Aucun site n'est encore autorisé ici"
+msgstr "No site is allowed here yet"
+
+#: usr/share/codebyr/page_blocage.py
+msgid "Ouvrez <b>Configuration Codebyr</b> et ajoutez l'adresse de votre banque. Elle sera alors la seule joignable dans cet Espace — c'est ce qui rend un lien d'hameçonnage inoffensif quand il s'ouvre ici par mégarde."
+msgstr "Open <b>Codebyr Settings</b> and add your bank's address. It will then be the only one reachable in this Space — that is what makes a phishing link harmless when it opens here by mistake."
+
+#: usr/share/codebyr/permissions_flatpak.py
+msgid "lancer des programmes sur le bureau, hors de tout bac à sable"
+msgstr "run programs on the desktop, outside any sandbox"
+
+#: usr/share/codebyr/permissions_flatpak.py
+msgid "modifier les réglages du bureau — dont la commande d'un raccourci clavier"
+msgstr "change the desktop settings — including the command of a keyboard shortcut"
+
+#: usr/share/codebyr/permissions_flatpak.py
+msgid "voir tous vos fichiers, ceux des autres Espaces compris"
+msgstr "see all your files, including those of the other Spaces"
+
+#: usr/share/codebyr/permissions_flatpak.py
+msgid "joindre le bus de session du bureau, donc y lancer des programmes"
+msgstr "reach the desktop session bus, and so run programs there"
+
+#: usr/share/codebyr/permissions_flatpak.py
+msgid "atteindre votre dossier personnel, où vivent les données de tous les Espaces et les programmes lancés à l'ouverture de session"
+msgstr "reach your home folder, where the data of every Space lives, along with the programs launched at login"
+
+#: usr/share/codebyr/permissions_flatpak.py
+msgid "joindre le serveur X11 du bureau : lire le presse-papiers de tous les Espaces, voir les autres fenêtres et leur envoyer des frappes"
+msgstr "reach the desktop X11 server: read the clipboard of every Space, see other windows and send them keystrokes"
+
+#: usr/share/codebyr/permissions_flatpak.py
+msgid "Son réseau dépend de ses propres permissions : le réseau restreint de cet Espace ne serait pas tenu."
+msgstr "Its network depends on its own permissions: this Space's restricted network would not hold."
+
+#: usr/share/codebyr/permissions_flatpak.py
+msgid "Un Espace jetable ne garde rien : l'application n'y a pas sa place."
+msgstr "A Disposable Space keeps nothing: the application has no place there."
+
+#: usr/share/codebyr/permissions_flatpak.py
+msgid "Son bac à sable est celui de Flatpak, pas le Blindage de cet Espace. Activez « Compte séparé » pour cet Espace : son compte la bornera."
+msgstr "Its sandbox is Flatpak's, not this Space's Hardening. Turn on “Separate account” for this Space: its account will confine it."
+
+#: usr/share/codebyr/permissions_flatpak.py
+msgid "recevoir une permission ajoutée à sa ligne de commande (%s)"
+msgstr "receive a permission added to its command line (%s)"
+
+#: usr/share/codebyr/sauvegarde.py
+msgid "La phrase de passe doit compter au moins {n} caractères."
+msgstr "The passphrase must be at least {n} characters long."
+
+#: usr/share/codebyr/sauvegarde.py
+msgid "La phrase de passe ne peut pas contenir de saut de ligne."
+msgstr "The passphrase cannot contain a line break."
+
+#: usr/share/codebyr/sauvegarde.py
+msgid "phrase de passe incorrecte, ou sauvegarde abîmée"
+msgstr "wrong passphrase, or damaged backup"
+
+#: usr/share/codebyr/sauvegarde.py
+msgid "Sauvegarde chiffrée de Codebyr OS"
+msgstr "Codebyr OS encrypted backup"
+
+#: usr/share/codebyr/sauvegarde.py
+msgid "Chaque fichier « .tar.gz.gpg » est un Espace, chiffré par votre phrase de passe."
+msgstr "Each “.tar.gz.gpg” file is a Space, encrypted with your passphrase."
+
+#: usr/share/codebyr/sauvegarde.py
+msgid "Sans elle, rien ne peut être relu — pas même par Codebyr."
+msgstr "Without it, nothing can be read back — not even by Codebyr."
+
+#: usr/share/codebyr/sauvegarde.py
+msgid "Restaurer : Configuration Codebyr → Sauvegarde chiffrée → Restaurer un Espace."
+msgstr "To restore: Codebyr Settings → Encrypted backup → Restore a Space."
+
+#: usr/share/codebyr/sauvegarde.py
+msgid "Sans Codebyr, sur n'importe quel Linux :"
+msgstr "Without Codebyr, on any Linux:"
+
+#: usr/share/codebyr/sauvegarde.py
+msgid "Espaces sauvegardés :"
+msgstr "Backed-up Spaces:"
+
+#: shell/bin/codebyr-mobile-assistant
+#: shell/bin/codebyr-mobile-bienvenue
+#: shell/bin/codebyr-mobile-config
+#: shell/bin/codebyr-mobile-multitache
+#: shell/bin/codebyr-mobile-sceau
+msgid "Environnement QML indisponible.\n"
+msgstr "QML environment unavailable.\n"
+
+#: shell/bin/codebyr-mobile-bienvenue
+msgid "Bienvenue dans Codebyr OS Mobile"
+msgstr "Welcome to Codebyr OS Mobile"
+
+#: shell/bin/codebyr-mobile-bienvenue
+msgid "Suivant"
+msgstr "Next"
+
+#: shell/bin/codebyr-mobile-bienvenue
+msgid "Précédent"
+msgstr "Previous"
+
+#: shell/bin/codebyr-mobile-bienvenue
+msgid "Commencer"
+msgstr "Get started"
+
+#: shell/bin/codebyr-mobile-bienvenue
+msgid "Plus tard"
+msgstr "Later"
+
+#: shell/bin/codebyr-mobile-bienvenue
+msgid "Sécurisé par conception. Pensé pour le smartphone."
+msgstr "Secure by design. Built for smartphones."
+
+#: shell/bin/codebyr-mobile-bienvenue
+msgid "Clavier français AZERTY actif par défaut (anglais disponible dans les réglages)."
+msgstr "French AZERTY keyboard enabled by default (English available in settings)."
+
+#: shell/bin/codebyr-mobile-bienvenue
+msgid "Navigation et déverrouillage"
+msgstr "Navigation and unlock"
+
+#: shell/bin/codebyr-mobile-bienvenue
+msgid "Utilisez les gestes Android (glisser vers le haut = Accueil, glisser et maintenir = Multitâche) ou passez en 3 boutons classiques."
+msgstr "Use Android gestures (swipe up = Home, swipe and hold = Task Switcher) or switch to classic 3-button navigation."
+
+#: shell/bin/codebyr-mobile-bienvenue
+msgid "Protégez votre téléphone avec un code PIN ou une phrase de passe de chiffrement robuste."
+msgstr "Protect your phone with a strong PIN or disk encryption passphrase."
+
+#: shell/bin/codebyr-mobile-bienvenue
+msgid "Vos 6 Espaces colorés"
+msgstr "Your 6 colored Spaces"
+
+#: shell/bin/codebyr-mobile-bienvenue
+msgid "Chaque Espace tourne sous son propre compte Unix et son propre bac à sable."
+msgstr "Each Space runs under its own Unix account and its own sandbox."
+
+#: shell/bin/codebyr-mobile-bienvenue
+msgid "La barre couleur tout en haut de l'écran est protégée par le noyau : aucune application ne peut la masquer ni la falsifier."
+msgstr "The color bar at the very top of the screen is kernel-verified: no app can hide or forge it."
+
+#: shell/bin/codebyr-mobile-bienvenue
+msgid "Déclarer votre banque"
+msgstr "Declare your bank"
+
+#: shell/bin/codebyr-mobile-bienvenue
+msgid "L'Espace Banque reste fermé par sécurité tant que vous n'avez pas choisi votre banque."
+msgstr "The Bank Space stays locked for safety until you declare your bank."
+
+#: shell/bin/codebyr-mobile-bienvenue
+msgid "Sélectionnez-la maintenant ou plus tard dans Configuration Codebyr."
+msgstr "Choose it now or later in Codebyr Settings."
+
+#: shell/bin/codebyr-mobile-bienvenue
+msgid "Vous êtes prêt !"
+msgstr "You're all set!"
+
+#: shell/bin/codebyr-mobile-bienvenue
+msgid "Partagez tout lien ou document douteux vers « Ouvrir en Jetable »."
+msgstr "Share any suspicious link or file to \"Open in Disposable\"."
+
+#: shell/bin/codebyr-mobile-bienvenue
+msgid "Touchez le Sceau en bas de l'écran pour basculer entre vos Espaces."
+msgstr "Tap the Seal at the bottom of the screen to switch between your Spaces."
+
+#: shell/bin/codebyr-mobile-bienvenue
+#: etc/codebyr/espaces.json
+msgid "Personnel"
+msgstr "Personal"
+
+#: shell/bin/codebyr-mobile-bienvenue
+#: etc/codebyr/espaces.json
+msgid "Travail"
+msgstr "Work"
+
+#: shell/bin/codebyr-mobile-bienvenue
+#: shell/lib/config_mobile.py
+#: etc/codebyr/espaces.json
+msgid "Banque"
+msgstr "Bank"
+
+#: shell/bin/codebyr-mobile-bienvenue
+#: etc/codebyr/espaces.json
+msgid "Coffre"
+msgstr "Vault"
+
+#: shell/bin/codebyr-mobile-bienvenue
+#: etc/codebyr/espaces.json
+msgid "Navigation"
+msgstr "Browsing"
+
+#: shell/bin/codebyr-mobile-bienvenue
+#: etc/codebyr/espaces.json
+msgid "Jetable"
+msgstr "Disposable"
+
+#: shell/bin/codebyr-mobile-config
+msgid "bubblewrap absent"
+msgstr "bubblewrap missing"
+
+#: shell/bin/codebyr-mobile-invite
+msgid "Bascule vers le mode invité indisponible sur cette session.\n"
+msgstr "Switching to guest mode is unavailable in this session.\n"
+
+#: shell/bin/codebyr-mobile-invite
+msgid "Le nettoyage du compte invité requiert les droits administrateur.\n"
+msgstr "Cleaning up the guest account requires administrator privileges.\n"
+
+#: shell/bin/codebyr-mobile-invite
+msgid "Dossier invité inattendu, nettoyage refusé.\n"
+msgstr "Unexpected guest directory, cleanup refused.\n"
+
+#: shell/bin/codebyr-mobile-multitache
+msgid "Système"
+msgstr "System"
+
+#: shell/bin/codebyr-mobile-multitache
+#: shell/bin/codebyr-mobile-sceau
+msgid "Applications ouvertes"
+msgstr "Open apps"
+
+#: shell/bin/codebyr-mobile-multitache
+msgid "Aucune fenêtre d'Espace ouverte."
+msgstr "No Space window open."
+
+#: shell/bin/codebyr-mobile-multitache
+msgid "Glisser vers le haut ou toucher pour fermer l'Espace"
+msgstr "Swipe up or tap to close the Space"
+
+#: shell/bin/codebyr-mobile-multitache
+msgid "Fermer cet Espace"
+msgstr "Close this Space"
+
+#: shell/bin/codebyr-mobile-multitache
+msgid "Vérifié par compte noyau"
+msgstr "Verified by kernel account"
+
+#: shell/bin/codebyr-mobile-partage
+msgid "Origine et confiance du fichier"
+msgstr "File origin and trust"
+
+#: shell/bin/codebyr-mobile-partage
+msgid "Ce fichier m'appartient"
+msgid_plural "Ces {n} fichiers m'appartiennent"
+msgstr[0] "This file is mine"
+msgstr[1] "These {n} files are mine"
+
+#: shell/bin/codebyr-mobile-partage
+msgid "Ouvrir en Jetable (hors-ligne)"
+msgstr "Open in Disposable (offline)"
+
+#: shell/bin/codebyr-mobile-partage
+msgid "Faire confiance à ce support USB/SD"
+msgstr "Trust this USB/SD storage"
+
+#: shell/bin/codebyr-mobile-partage
+msgid "Retirer la confiance à ce support"
+msgstr "Remove trust from this storage"
+
+#: shell/bin/codebyr-mobile-partage
+msgid "Ce fichier provient d'un autre Espace : il s'ouvre sous cloche tant que vous ne confirmez pas qu'il vous appartient."
+msgstr "This file comes from another Space: it opens isolated until you confirm it belongs to you."
+
+#: shell/bin/codebyr-mobile-partage
+msgid "Ce fichier provient d'un support USB-C OTG ou d'une carte SD inconnue : il s'ouvre sous cloche sans réseau."
+msgstr "This file comes from an unknown USB-C OTG drive or SD card: it opens isolated with no network."
+
+#: shell/bin/codebyr-mobile-partage
+msgid "Support externe inconnu — ouvert en Jetable"
+msgstr "Unknown external storage — opened in Disposable"
+
+#: shell/bin/codebyr-mobile-partage
+msgid "Le fichier est examiné sous cloche sans réseau. Vous pouvez accorder votre confiance à ce support si c'est le vôtre."
+msgstr "The file is inspected isolated without network. You can trust this storage if it is yours."
+
+#: shell/bin/codebyr-mobile-partage
+msgid "Fichier venu de l'Espace « %s »"
+msgstr "File from Space \"%s\""
+
+#: shell/bin/codebyr-mobile-partage
+msgid "Ouvert sous cloche sans réseau. Utilisez « Ce fichier m'appartient » pour l'adopter dans cet Espace."
+msgstr "Opened isolated without network. Use \"This file belongs to me\" to adopt it into this Space."
+
+#: shell/bin/codebyr-mobile-partage
+msgid "Fichier adopté"
+msgstr "File adopted"
+
+#: shell/bin/codebyr-mobile-partage
+msgid "Ce fichier appartient désormais à cet Espace."
+msgstr "This file now belongs to this Space."
+
+#: shell/bin/codebyr-mobile-partage
+msgid "Support USB/SD de confiance"
+msgstr "Trusted USB/SD storage"
+
+#: shell/bin/codebyr-mobile-partage
+msgid "Ce support (%s) s'ouvrira désormais normalement."
+msgstr "This storage (%s) will now open normally."
+
+#: shell/bin/codebyr-mobile-partage
+msgid "Impossible d'identifier ce support externe.\n"
+msgstr "Unable to identify this external storage.\n"
+
+#: shell/bin/codebyr-mobile-partage
+msgid "Confiance retirée"
+msgstr "Trust removed"
+
+#: shell/bin/codebyr-mobile-partage
+msgid "Ce support (%s) s'ouvrira de nouveau en Jetable."
+msgstr "This storage (%s) will open in Disposable again."
+
+#: shell/bin/codebyr-mobile-sceau
+#: shell/lib/assistant_mobile.py
+msgid "invalide"
+msgstr "invalid"
+
+#: shell/bin/codebyr-mobile-sceau
+msgid "Isolation indisponible (bubblewrap manquant)"
+msgstr "Isolation unavailable (bubblewrap missing)"
+
+#: shell/bin/codebyr-mobile-sceau
+msgid "Redémarrage recommandé pour appliquer une mise à jour noyau"
+msgstr "Restart recommended to apply a kernel update"
+
+#: shell/bin/codebyr-mobile-sceau
+msgid "Bouclier actif — pensez à déclarer votre banque dans Configuration"
+msgstr "Shield active — remember to declare your bank in Settings"
+
+#: shell/bin/codebyr-mobile-sceau
+msgid "Bouclier actif et conforme"
+msgstr "Shield active and compliant"
+
+#: shell/bin/codebyr-mobile-sceau
+msgid "Sceau Codebyr"
+msgstr "Codebyr Seal"
+
+#: shell/bin/codebyr-mobile-sceau
+msgid "Espaces isolés et état du téléphone"
+msgstr "Isolated Spaces and phone status"
+
+#: shell/bin/codebyr-mobile-sceau
+msgid "Nouvel Espace"
+msgstr "New Space"
+
+#: shell/bin/codebyr-mobile-sceau
+msgid "Ouvrir en Jetable"
+msgstr "Open in Disposable"
+
+#: shell/bin/codebyr-mobile-sceau
+msgid "Mode invité"
+msgstr "Guest mode"
+
+#: shell/bin/codebyr-mobile-sceau
+#: shell/lib/config_mobile.py
+msgid "Configuration Codebyr"
+msgstr "Codebyr Settings"
+
+#: shell/bin/codebyr-mobile-sceau
+#: shell/lib/assistant_mobile.py
+msgid "Assistant de sécurité"
+msgstr "Security Assistant"
+
+#: shell/bin/codebyr-mobile-sceau
+msgid "Fermer"
+msgstr "Close"
+
+#: shell/bin/codebyr-mobile-sceau
+msgid "Jetable · effacé à la fermeture"
+msgstr "Disposable · wiped on close"
+
+#: shell/bin/codebyr-mobile-sceau
+msgid "Hors-ligne · sans micro ni GPU"
+msgstr "Offline · no mic or GPU"
+
+#: shell/bin/codebyr-mobile-sceau
+msgid "Liste blanche · sans micro ni GPU"
+msgstr "Allowlist · no mic or GPU"
+
+#: shell/bin/codebyr-mobile-sceau
+msgid "Blindé · compte séparé"
+msgstr "Shielded · separate account"
+
+#: shell/bin/codebyr-mobile-sceau
+msgid "Identifiant d'Espace invalide : %s\n"
+msgstr "Invalid Space identifier: %s\n"
+
+#: shell/bin/codebyr-mobile-sceau
+msgid "Nom d'Espace invalide.\n"
+msgstr "Invalid Space name.\n"
+
+#: shell/bin/codebyr-mobile-sceau
+msgid "Couleur invalide (format attendu #RRGGBB).\n"
+msgstr "Invalid color (expected format #RRGGBB).\n"
+
+#: shell/lib/assistant_mobile.py
+msgid "Qu'est-ce qu'un Espace sur Codebyr OS Mobile ?"
+msgstr "What is a Space on Codebyr OS Mobile?"
+
+#: shell/lib/assistant_mobile.py
+msgid "Un Espace est un compartiment isolé sous son propre compte Unix et son propre bac à sable. La barre colorée permanente tout en haut de l'écran et les cartes colorées du multitâche vous indiquent toujours, sans falsification possible, dans quel Espace vous vous trouvez."
+msgstr "A Space is an isolated compartment running under its own Unix account and sandbox. The permanent colored bar at the top of the screen and colored task switcher cards always show which Space you are in without possible spoofing."
+
+#: shell/lib/assistant_mobile.py
+msgid "Pourquoi certains sites sont bloqués dans l'Espace Banque ?"
+msgstr "Why are some websites blocked in the Bank Space?"
+
+#: shell/lib/assistant_mobile.py
+msgid "Le navigateur de l'Espace Banque n'autorise que les domaines bancaires que vous avez déclarés. Tout autre lien — y compris un piège reçu par SMS ou courriel — est bloqué hors du navigateur par le filtre réseau."
+msgstr "The Bank Space browser only allows the banking domains you declared. Any other link — including a trap received via SMS or email — is blocked outside the browser by the network filter."
+
+#: shell/lib/assistant_mobile.py
+msgid "À quoi sert l'Espace Jetable sur téléphone ?"
+msgstr "What is the Disposable Space for on a phone?"
+
+#: shell/lib/assistant_mobile.py
+msgid "Il s'efface intégralement dès sa fermeture. Utilisez « Ouvrir en Jetable » depuis le menu de partage ou le volet rapide pour tout lien ou fichier douteux ; les pièces jointes et documents issus d'une clé USB-C OTG ou carte SD inconnue s'y ouvrent automatiquement sans réseau."
+msgstr "It wipes itself completely when closed. Use \"Open in Disposable\" from the share menu or quick settings shade for any suspicious link or file; attachments and documents from an unknown USB-C OTG drive or SD card open there automatically without network."
+
+#: shell/lib/assistant_mobile.py
+msgid "Est-ce que Codebyr OS Mobile me rend invulnérable ?"
+msgstr "Does Codebyr OS Mobile make me invulnerable?"
+
+#: shell/lib/assistant_mobile.py
+msgid "Non. Les Espaces réduisent fortement l'impact d'un piège grâce au noyau Linux (comptes séparés, bubblewrap, seccomp, Landlock), mais ne sont pas des machines virtuelles matérielles : une faille grave du noyau reste hors de portée. Vérifiez toujours l'adresse des sites et méfiez-vous des pièces jointes."
+msgstr "No. Spaces strongly reduce the impact of a trap using the Linux kernel (separate accounts, bubblewrap, seccomp, Landlock), but are not hardware virtual machines: a severe kernel bug remains out of scope. Always check website addresses and stay cautious with attachments."
+
+#: shell/lib/assistant_mobile.py
+msgid "Un écran rouge dit « site suspect » — que faire ?"
+msgstr "A red screen says “suspicious site” — what should I do?"
+
+#: shell/lib/assistant_mobile.py
+msgid "C'est le bouclier anti-hameçonnage de Codebyr OS. Le site imite votre banque (y compris par lettres similaires d'un autre alphabet). Ne saisissez jamais vos codes et fermez l'onglet. Utilisez toujours l'Espace Banque pour vos opérations."
+msgstr "That is the Codebyr OS anti-phishing shield. The site impersonates your bank (including with look-alike letters from another alphabet). Never enter your credentials and close the tab. Always use the Bank Space for banking."
+
+#: shell/lib/assistant_mobile.py
+msgid "Un fichier d'un autre Espace ou d'une clé USB-C s'ouvre en Jetable — pourquoi ?"
+msgstr "A file from another Space or a USB-C drive opens in Disposable — why?"
+
+#: shell/lib/assistant_mobile.py
+msgid "Codebyr garde l'origine de chaque fichier et place sous cloche tout support USB-C OTG ou carte SD inconnu. Après examen sans risque, utilisez « Ce fichier m'appartient » ou « Faire confiance à ce support » si vous en êtes sûr."
+msgstr "Codebyr tracks each file's origin and isolates any unknown USB-C OTG drive or SD card. After safe inspection, use \"This file belongs to me\" or \"Trust this storage\" if you are sure."
+
+#: shell/lib/assistant_mobile.py
+msgid "Je pense avoir été piégé dans un Espace — que faire ?"
+msgstr "I think I fell for a trap inside a Space — what should I do?"
+
+#: shell/lib/assistant_mobile.py
+msgid "Le problème reste confiné à cet Espace. 1) Glissez sa carte vers le haut dans le multitâche ou fermez-le depuis le Sceau. 2) Ouvrez Configuration Codebyr → Instantanés & Sauvegarde pour revenir à un instantané antérieur ou purger cet Espace."
+msgstr "The issue stays confined to that Space. 1) Swipe its card up in the task switcher or close it from the Seal. 2) Open Codebyr Settings → Snapshots & Backup to restore an earlier snapshot or purge that Space."
+
+#: shell/lib/assistant_mobile.py
+msgid "Je prête mon téléphone — comment protéger mes données ?"
+msgstr "I am lending my phone — how do I protect my data?"
+
+#: shell/lib/assistant_mobile.py
+msgid "Abaissez le volet supérieur et touchez « Mode invité » (ou choisissez Invité sur l'écran de verrouillage). La personne dispose d'une session vierge sans mot de passe ; vos fichiers restent privés (0700) et sa session est effacée au retour."
+msgstr "Pull down the top shade and tap \"Guest mode\" (or choose Guest on the lock screen). The person gets a clean passwordless session; your files stay private (0700) and their session is wiped afterwards."
+
+#: shell/lib/assistant_mobile.py
+msgid "Actif : surveille 1 domaine bancaire dans vos Espaces de navigation."
+msgid_plural "Actif : surveille {n} domaines bancaires dans vos Espaces de navigation."
+msgstr[0] "Active: monitors 1 banking domain across your browsing Spaces."
+msgstr[1] "Active: monitors {n} banking domains across your browsing Spaces."
+
+#: shell/lib/assistant_mobile.py
+msgid "Restreint à : {sites}."
+msgstr "Restricted to: {sites}."
+
+#: shell/lib/assistant_mobile.py
+msgid "En attente : déclarez votre banque dans Configuration Codebyr."
+msgstr "Waiting: declare your bank in Codebyr Settings."
+
+#: shell/lib/assistant_mobile.py
+msgid "Fermé par sécurité tant qu'aucune banque n'est déclarée."
+msgstr "Closed for safety until a bank is declared."
+
+#: shell/lib/assistant_mobile.py
+msgid "100 % local et hors ligne : aucune donnée ne quitte votre téléphone."
+msgstr "100% local and offline: no data ever leaves your phone."
+
+#: shell/lib/assistant_mobile.py
+msgid "Rechercher une question sécurité…"
+msgstr "Search a security question…"
+
+#: shell/lib/assistant_mobile.py
+msgid "En ce moment"
+msgstr "Right now"
+
+#: shell/lib/assistant_mobile.py
+msgid "Comprendre Codebyr OS Mobile"
+msgstr "Understanding Codebyr OS Mobile"
+
+#: shell/lib/assistant_mobile.py
+msgid "Réagir au quotidien"
+msgstr "Day-to-day response"
+
+#: shell/lib/config_mobile.py
+msgid "Adresse de site invalide (exemple : labanquepostale.fr)."
+msgstr "Invalid website address (example: labanquepostale.fr)."
+
+#: shell/lib/config_mobile.py
+msgid "Le nom de l'Espace doit compter entre 1 et 32 caractères."
+msgstr "Space name must be between 1 and 32 characters."
+
+#: shell/lib/config_mobile.py
+msgid "Couleur invalide (code hexadécimal #RRGGBB attendu)."
+msgstr "Invalid color (hexadecimal #RRGGBB expected)."
+
+#: shell/lib/config_mobile.py
+msgid "Espace inconnu."
+msgstr "Unknown Space."
+
+#: shell/lib/config_mobile.py
+msgid "Session invitée : réglage de compte séparé indisponible."
+msgstr "Guest session: separate account setting unavailable."
+
+#: shell/lib/config_mobile.py
+msgid "Valeur de compte invalide."
+msgstr "Invalid account value."
+
+#: shell/lib/config_mobile.py
+msgid "Valeur de blindage invalide."
+msgstr "Invalid shielding value."
+
+#: shell/lib/config_mobile.py
+msgid "Mode réseau inconnu."
+msgstr "Unknown network mode."
+
+#: shell/lib/config_mobile.py
+msgid "Réglage inconnu."
+msgstr "Unknown setting."
+
+#: shell/lib/config_mobile.py
+msgid "Sous compte séparé, les applications Flatpak démarrent dans leur propre installation dédiée, mais le portail des documents (FUSE) reste volontairement bloqué par no-new-privs."
+msgstr "Under a separate account, Flatpak apps run in their own dedicated installation, but the documents portal (FUSE) remains intentionally blocked by no-new-privs."
+
+#: shell/lib/config_mobile.py
+msgid "Espaces"
+msgstr "Spaces"
+
+#: shell/lib/config_mobile.py
+msgid "Instantanés & Sauvegarde"
+msgstr "Snapshots & Backup"
+
+#: shell/lib/config_mobile.py
+msgid "Vérifier & Système"
+msgstr "Verify & System"
+
+#: shell/lib/config_mobile.py
+msgid "Créer un Espace personnalisé"
+msgstr "Create a custom Space"
+
+#: shell/lib/config_mobile.py
+msgid "Ajouter ma banque"
+msgstr "Add my bank"
+
+#: shell/lib/config_mobile.py
+msgid "Sites bloqués dans Banque"
+msgstr "Blocked sites in Bank"
+
+#: shell/lib/config_mobile.py
+msgid "Créer un instantané"
+msgstr "Create a snapshot"
+
+#: shell/lib/config_mobile.py
+msgid "Sauvegarde chiffrée (USB-C / interne)"
+msgstr "Encrypted backup (USB-C / internal)"
+
+#: shell/lib/config_mobile.py
+msgid "Lancer la vérification d'isolation"
+msgstr "Run isolation check"
+
+#: shell/lib/config_mobile.py
+msgid "Vérifier l'état du téléphone"
+msgstr "Check phone status"
+
+#: shell/lib/config_mobile.py
+msgid "Gestes Android (recommandé)"
+msgstr "Android gestures (recommended)"
+
+#: shell/lib/config_mobile.py
+msgid "Barre à 3 boutons classiques"
+msgstr "Classic 3-button bar"
+
+#: shell/lib/config_mobile.py
+msgid "Supports USB-C OTG / SD de confiance"
+msgstr "Trusted USB-C OTG / SD storage"
+
+#: shell/lib/config_mobile.py
+msgid "Phrase de passe chiffrée (12 caractères minimum)"
+msgstr "Encrypted passphrase (12 characters minimum)"
+
+#: etc/codebyr/espaces.json
+msgid "Mots de passe"
+msgstr "Passwords"
+
+#: etc/codebyr/espaces.json
+msgid "Fichiers"
+msgstr "Files"
+
+#: etc/codebyr/espaces.json
+msgid "Navigateur"
+msgstr "Web browser"
+
+#: etc/codebyr/espaces.json
+msgid "Terminal"
+msgstr "Terminal"
+
+#: etc/codebyr/espaces.json
+msgid "Éditeur de texte"
+msgstr "Text editor"
+
+#: etc/codebyr/espaces.json
+msgid "Calculatrice"
+msgstr "Calculator"
+
+#: usr/share/codebyr/antiphishing/_locales/fr/messages.json
+msgid "Codebyr — Bouclier anti-hameçonnage"
+msgstr "Codebyr — Anti-phishing shield"
+
+#: usr/share/codebyr/antiphishing/_locales/fr/messages.json
+msgid "Avertit quand un site imite une banque protégée par Codebyr OS."
+msgstr "Warns you when a site imitates a bank protected by Codebyr OS."
+
+#: usr/share/codebyr/antiphishing/_locales/fr/messages.json
+msgid "Attention — site suspect"
+msgstr "Warning — suspicious site"
+
+#: usr/share/codebyr/antiphishing/_locales/fr/messages.json
+msgid "Ce site ({hote}) ressemble au site de votre banque ({banque}) mais ce n'en est pas le site officiel."
+msgstr "This site ({hote}) looks like your bank's site ({banque}) but it is not the official one."
+
+#: usr/share/codebyr/antiphishing/_locales/fr/messages.json
+msgid "Son adresse imite des lettres ordinaires avec des caractères d'un autre alphabet, ou accentués : sous son apparence, elle s'écrit « {hote} »."
+msgstr "Its address imitates ordinary letters with characters from another alphabet, or accented ones: behind its appearance, it is spelled “{hote}”."
+
+#: usr/share/codebyr/antiphishing/_locales/fr/messages.json
+msgid "N'entrez jamais vos identifiants ici. Pour votre banque, utilisez l'Espace Banque de Codebyr OS."
+msgstr "Never enter your credentials here. For your bank, use the Codebyr OS Bank Space."
+
+#: usr/share/codebyr/antiphishing/_locales/fr/messages.json
+msgid "Quitter ce site"
+msgstr "Leave this site"
+
+#: usr/share/codebyr/antiphishing/_locales/fr/messages.json
+msgid "Ce site est légitime, ne plus me prévenir"
+msgstr "This site is legitimate, don't warn me again"
+
+#: usr/share/codebyr/antiphishing/_locales/fr/messages.json
+msgid "Protection Codebyr OS"
+msgstr "Codebyr OS protection"
+
+#: usr/share/codebyr/antiphishing/_locales/fr/messages.json
+msgid "Site hors de la liste — Codebyr"
+msgstr "Site not in the list — Codebyr"
+
+#: usr/share/codebyr/antiphishing/_locales/fr/messages.json
+msgid "Ce site n'est pas dans la liste de l'Espace « {espace} »"
+msgstr "This site is not in the list of the “{espace}” Space"
+
+#: usr/share/codebyr/antiphishing/_locales/fr/messages.json
+msgid "Ce site n'est pas dans la liste de cet Espace"
+msgstr "This site is not in this Space's list"
+
+#: usr/share/codebyr/antiphishing/_locales/fr/messages.json
+msgid "Codebyr n'a pas ouvert {hote} : cet Espace n'ouvre que les sites que vous y avez autorisés."
+msgstr "Codebyr did not open {hote}: this Space only opens the sites you have allowed in it."
+
+#: usr/share/codebyr/antiphishing/_locales/fr/messages.json
+msgid "S'il appartient à votre banque : menu du Sceau → Configuration Codebyr → « Sites bloqués », cliquez sur le + à côté de son nom, puis fermez et rouvrez cet Espace."
+msgstr "If it belongs to your bank: Seal menu → Codebyr Settings → “Sites blocked”, click the + next to its name, then close and reopen this Space."
+
+#: usr/share/codebyr/antiphishing/_locales/fr/messages.json
+msgid "Sinon, ouvrez-le dans l'Espace Navigation."
+msgstr "Otherwise, open it in the Browsing Space."
+
+#: usr/share/codebyr/antiphishing/_locales/fr/messages.json
+msgid "Revenir en arrière"
+msgstr "Go back"

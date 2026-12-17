@@ -1,0 +1,30 @@
+{
+  "disposition": "android-folio",
+  "navigation": {
+    "mode": "gestes",
+    "option_trois_boutons": true
+  },
+  "clavier": {
+    "defaut": "fr",
+    "disposition": "azerty",
+    "secondaires": ["en"]
+  },
+  "fond_ecran": "/usr/share/backgrounds/codebyr/codebyr-sombre.svg",
+  "dock_bas": [
+    "org.kde.plasma.dialer.desktop",
+    "org.kde.spacebar.desktop",
+    "firefox-esr.desktop",
+    "io.codebyr.MobileSceau.desktop"
+  ],
+  "grille_accueil": [
+    "io.codebyr.MobileSceau.desktop",
+    "io.codebyr.MobileConfig.desktop",
+    "io.codebyr.MobileAssistant.desktop",
+    "io.codebyr.MobileJetable.desktop",
+    "firefox-esr.desktop",
+    "org.kde.dolphin.desktop",
+    "org.keepassxc.KeePassXC.desktop",
+    "org.kde.qmlkonsole.desktop",
+    "org.kde.kalk.desktop"
+  ]
+}

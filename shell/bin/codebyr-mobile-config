@@ -1,0 +1,154 @@
+#!/usr/bin/python3 -I
+# -*- coding: utf-8 -*-
+"""Configuration Codebyr tactile — parité complète avec codebyr-config PC."""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+LIB_DEFAUT = "/usr/share/codebyr"
+LIB_MOBILE = "/usr/share/codebyr/mobile"
+for chemin in (os.environ.get("CODEBYR_LIB", LIB_DEFAUT),
+               os.environ.get("CODEBYR_MOBILE_LIB", LIB_MOBILE)):
+    if chemin and os.path.isdir(chemin) and chemin not in sys.path:
+        sys.path.insert(0, chemin)
+
+import autotest  # noqa: E402
+import bac_a_sable  # noqa: E402
+import comptes  # noqa: E402
+import config_mobile  # noqa: E402
+import sauvegarde  # noqa: E402
+import supports  # noqa: E402
+from traduction import _  # noqa: E402
+
+QML_CONFIG = "/usr/share/codebyr/mobile/qml/Config.qml"
+
+
+def executer_verifier_isolation():
+    """Exécute la sonde bac_a_sable et renvoie les résultats structurés en JSON."""
+    if not shutil.which("bwrap"):
+        return {"ok": False, "erreur": _("bubblewrap absent"), "situations": []}
+    situations = []
+    tout_ok = True
+    for titre, options, attendu in bac_a_sable.SITUATIONS:
+        mesures = bac_a_sable.sonder(options)
+        controles = []
+        if not mesures:
+            tout_ok = False
+        else:
+            for libelle, mesure, ok in bac_a_sable.evaluer(mesures, attendu):
+                controles.append({"libelle": libelle, "mesure": mesure, "ok": ok})
+                tout_ok = tout_ok and ok
+        situations.append({"titre": titre, "controles": controles})
+    return {"ok": tout_ok, "situations": situations}
+
+
+def executer_verifier_poste():
+    """Exécute autotest.relever() et renvoie les résultats structurés en JSON."""
+    resultats = autotest.relever()
+    lignes = []
+    echecs = 0
+    for cle, libelle in autotest.LIBELLES:
+        ok, detail = resultats[cle]
+        if ok is False:
+            echecs += 1
+        lignes.append({"cle": cle, "libelle": libelle, "ok": ok, "detail": detail})
+    return {"ok": echecs == 0, "echecs": echecs, "controles": lignes}
+
+
+def main(argv=None):
+    analyseur = argparse.ArgumentParser(description="Configuration Codebyr OS Mobile")
+    analyseur.add_argument("--etat", action="store_true", help="État complet en JSON")
+    analyseur.add_argument("--textes", action="store_true", help="Textes traduits en JSON")
+    analyseur.add_argument("--creer", nargs=2, metavar=("NOM", "COULEUR"),
+                           help="Créer un Espace personnalisé")
+    analyseur.add_argument("--banque-ajouter", metavar="DOMAINE",
+                           help="Autoriser un domaine bancaire")
+    analyseur.add_argument("--banque-retirer", metavar="DOMAINE",
+                           help="Retirer un domaine bancaire")
+    analyseur.add_argument("--navigation", choices=config_mobile.MODES_NAVIGATION,
+                           help="Choisir gestes Android ou 3 boutons")
+    analyseur.add_argument("--reglage", nargs=3, metavar=("ESPACE", "CLE", "VALEUR"),
+                           help="Modifier un réglage d'Espace")
+    analyseur.add_argument("--retirer-support", metavar="UUID",
+                           help="Retirer la confiance d'un support USB/SD")
+    analyseur.add_argument("--exporter", metavar="ESPACE",
+                           help="Créer un instantané / export de l'Espace")
+    analyseur.add_argument("--importer", nargs=2, metavar=("ESPACE", "ARCHIVE"),
+                           help="Restaurer un instantané ou un Espace portable")
+    analyseur.add_argument("--valider-phrase", metavar="PHRASE",
+                           help="Vérifie si une phrase de passe de sauvegarde est acceptable")
+    analyseur.add_argument("--verifier-isolation", action="store_true",
+                           help="Exécute verifier-isolation en JSON")
+    analyseur.add_argument("--verifier-poste", action="store_true",
+                           help="Exécute verifier-poste en JSON")
+    args = analyseur.parse_args(argv)
+
+    if args.etat:
+        print(json.dumps(config_mobile.etat_complet(), ensure_ascii=False))
+        return 0
+    if args.textes:
+        print(json.dumps(config_mobile.textes_ui(), ensure_ascii=False))
+        return 0
+    if args.creer:
+        ok, msg = config_mobile.creer_espace_personnalise(args.creer[0], args.creer[1])
+        print(json.dumps({"ok": ok, "resultat": msg}, ensure_ascii=False))
+        return 0 if ok else 1
+    if args.banque_ajouter:
+        ok, msg = config_mobile.ajouter_domaine_banque(args.banque_ajouter)
+        print(json.dumps({"ok": ok, "resultat": msg}, ensure_ascii=False))
+        return 0 if ok else 1
+    if args.banque_retirer:
+        ok = config_mobile.retirer_domaine_banque(args.banque_retirer)
+        print(json.dumps({"ok": ok}, ensure_ascii=False))
+        return 0 if ok else 1
+    if args.navigation:
+        config_mobile.regler_mode_navigation(args.navigation)
+        print(json.dumps({"ok": True, "navigation": args.navigation}, ensure_ascii=False))
+        return 0
+    if args.reglage:
+        esp_id, cle, val = args.reglage
+        if cle in ("audio", "gpu"):
+            val = val.lower() in ("1", "true", "oui")
+        ok, err = config_mobile.modifier_reglage_espace(esp_id, cle, val)
+        print(json.dumps({"ok": ok, "erreur": err}, ensure_ascii=False))
+        return 0 if ok else 1
+    if args.retirer_support:
+        ok = supports.retirer_confiance(args.retirer_support)
+        print(json.dumps({"ok": ok}, ensure_ascii=False))
+        return 0 if ok else 1
+    if args.exporter:
+        if not comptes.espace_valide(args.exporter):
+            return 2
+        return subprocess.call(["/usr/bin/codebyr-space", "export", args.exporter])
+    if args.importer:
+        esp_id, archive = args.importer
+        if not comptes.espace_valide(esp_id):
+            return 2
+        return subprocess.call(["/usr/bin/codebyr-space", "import", esp_id, archive])
+    if args.valider_phrase is not None:
+        ok, raison = sauvegarde.phrase_acceptable(args.valider_phrase)
+        print(json.dumps({"ok": ok, "raison": raison}, ensure_ascii=False))
+        return 0 if ok else 1
+    if args.verifier_isolation:
+        res = executer_verifier_isolation()
+        print(json.dumps(res, ensure_ascii=False))
+        return 0 if res["ok"] else 1
+    if args.verifier_poste:
+        res = executer_verifier_poste()
+        print(json.dumps(res, ensure_ascii=False))
+        return 0 if res["ok"] else 1
+
+    qml = shutil.which("qml6") or shutil.which("qml")
+    if not qml or not os.path.isfile(QML_CONFIG):
+        sys.stderr.write(_("Environnement QML indisponible.\n"))
+        return 1
+    env = dict(os.environ)
+    env.setdefault("QT_QPA_PLATFORM", "wayland")
+    return subprocess.call([qml, QML_CONFIG], env=env)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

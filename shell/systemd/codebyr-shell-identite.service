@@ -1,0 +1,13 @@
+[Unit]
+Description=Codebyr OS Mobile — service d'identité UID des Espaces
+PartOf=graphical-session.target
+After=graphical-session.target dbus.socket
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/codebyr-shell-identite
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target plasma-mobile.target

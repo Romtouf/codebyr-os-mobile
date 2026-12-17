@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "codename": "oneplus-enchilada",
+  "nom": "OnePlus 6 (enchilada)",
+  "soc": "Qualcomm Snapdragon 845 (SDM845)",
+  "architecture": "arm64",
+  "backend": "mainline-snapdragon",
+  "statut": "structure-et-compilable",
+  "avertissement_verification": "Profil structuré et compilable — non encore vérifié par verifier-isolation sur matériel physique.",
+  "ecran": {
+    "largeur": 1080,
+    "hauteur": 2280,
+    "echelle": 2.5
+  },
+  "materiel": {
+    "ram_mo": 6144,
+    "gpu": "Adreno 630 (Mesa Freedreno /dev/dri/renderD128)",
+    "modem": "ModemManager + QMI/QRTR (rmtfs, tqftpserv, pd-mapper)",
+    "audio": "PipeWire + ALSA UCM sdm845",
+    "chiffrement": "LUKS2 + clavier tactile initramfs unl0kr"
+  },
+  "noyau": {
+    "base": "linux-mainline-sdm845 (>= 6.12)",
+    "dtb": "qcom/sdm845-oneplus-enchilada.dtb",
+    "cmdline": "root=LABEL=codebyr-root rw apparmor=1 security=apparmor slab_nomerge page_alloc.shuffle=1 init_on_alloc=1 init_on_free=1 systemd.unified_cgroup_hierarchy=1",
+    "android_boot": {
+      "header_version": 0,
+      "pagesize": 4096,
+      "base": "0x00000000",
+      "kernel_offset": "0x00008000",
+      "ramdisk_offset": "0x01000000",
+      "second_offset": "0x00f00000",
+      "tags_offset": "0x00000100"
+    }
+  }
+}

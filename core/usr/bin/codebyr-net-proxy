@@ -1,0 +1,484 @@
+#!/usr/bin/python3 -IS
+# -*- coding: utf-8 -*-
+# -IS : mode isolé, sans le module site. Ni variable PYTHON* de l'environnement,
+# ni paquet du dossier personnel, ni fichier .pth ne s'exécute avant ce
+# filtre — c'est aussi ce que son profil AppArmor suppose (etc/apparmor.d).
+"""
+codebyr-net-proxy — filtre réseau à liste blanche pour un Espace.
+
+N'autorise QUE les domaines passés en argument ; tout le reste est bloqué.
+Sans aucun domaine, TOUT est bloqué (échec fermé — jamais l'inverse).
+Gère HTTPS (méthode CONNECT) et HTTP simple. Écoute sur 127.0.0.1.
+
+Un domaine refusé est noté dans le JOURNAL (option --journal) : c'est ce qui
+permet à « Configuration Codebyr » de proposer ensuite « ce site a été bloqué,
+voulez-vous l'autoriser ? ». Sans cela, un site bancaire qui charge une
+ressource sur un domaine tiers (CDN, 3-D Secure, captcha) semble simplement
+cassé, et l'utilisateur n'a aucun moyen de comprendre pourquoi.
+
+Usage : codebyr-net-proxy <port> [--journal <fichier>] [<domaine> ...]
+        codebyr-net-proxy --fd <n> [--journal <fichier>] [<domaine> ...]
+
+La forme « --fd » reçoit du parent une socket DÉJÀ en écoute. Elle supprime
+deux défauts de la forme « --port » : la course entre le choix du port libre et
+sa prise effective (un autre programme pouvait s'y glisser), et le cas où le
+navigateur démarrait plus vite que le filtre et tombait sur un port muet.
+"""
+import ipaddress
+import json
+import os
+import re
+import select
+import socket
+import sys
+import threading
+
+TAILLE = 65536
+
+JOURNAL = None
+_VUS = set()
+_VERROU = None
+_JOURNAL_SIGNALE = False
+
+
+def journaliser(host):
+    """Note un domaine refusé, une seule fois, pour « Configuration Codebyr »."""
+    if not JOURNAL or not host:
+        return
+    with _VERROU:
+        if host in _VUS or len(_VUS) >= 1000:
+            return
+        _VUS.add(host)
+    try:
+        os.makedirs(os.path.dirname(JOURNAL), exist_ok=True)
+        with open(JOURNAL, "a", encoding="utf-8") as f:
+            f.write(host + "\n")
+    except OSError as exc:
+        # Le refus a eu lieu, c'est l'essentiel : le filtre ne tombe pas pour
+        # un journal. Mais il le dit, une fois — ce silence a caché qu'aucun
+        # refus n'était noté pour un Espace à compte dédié.
+        global _JOURNAL_SIGNALE
+        if not _JOURNAL_SIGNALE:
+            _JOURNAL_SIGNALE = True
+            sys.stderr.write("codebyr-net-proxy : journal des refus impossible "
+                             "à écrire (%s)\n" % exc)
+
+
+def hote_propre(brut):
+    """Normalise un nom d'hôte : minuscules, sans point final, sans crochets.
+
+    Les crochets viennent des adresses IPv6 littérales : « CONNECT [::1]:443 »
+    donne « [::1] », que getaddrinfo refuse. Sans ce nettoyage, un Espace à
+    liste blanche ne pouvait joindre aucune adresse IPv6 écrite en clair."""
+    h = (brut or "").strip().lower().strip(".")
+    if h.startswith("[") and h.endswith("]"):
+        h = h[1:-1]
+    return h
+
+
+def autorise(host, patterns):
+    host = hote_propre(host)
+    for p in patterns:
+        p = p.lower().strip()
+        if p.startswith("*."):
+            base = p[2:]
+            if host == base or host.endswith("." + base):
+                return True
+        elif host == p:
+            return True
+    return False
+
+
+class AdresseInterne(OSError):
+    """Le nom est autorisé, mais il ne désigne que des adresses internes."""
+
+
+def adresse_interne(ip):
+    """Vrai si l'adresse n'est pas une adresse d'Internet.
+
+    Bouclage (cette machine), réseau local, lien local, plages réservées ou
+    de documentation, multidiffusion : tout ce qu'un site public n'a jamais
+    besoin d'être. Une adresse IPv4 déguisée en IPv6 (« ::ffff:127.0.0.1 »)
+    est jugée sur l'adresse qu'elle cache.
+
+    Une adresse qu'on ne sait pas lire est traitée comme interne : dans le
+    doute, ce filtre refuse.
+    """
+    try:
+        a = ipaddress.ip_address(ip.split("%", 1)[0])
+    except ValueError:
+        return True
+    if a.version == 6 and a.ipv4_mapped is not None:
+        a = a.ipv4_mapped
+    return not a.is_global or a.is_multicast
+
+
+def connecter(host, port, timeout=15):
+    """Résout, écarte les adresses internes, puis se connecte à celle VÉRIFIÉE.
+
+    Le filtre juge un NOM ; c'est le DNS qui décide où ce nom mène. Or ce
+    proxy tourne sur l'hôte, pas dans l'Espace : il joint le réseau local de
+    la machine, que l'Espace, lui, ne voit pas. Un domaine autorisé — ou
+    n'importe quel sous-domaine couvert par « *. » — dont l'adresse pointerait
+    vers la box, un NAS ou 127.0.0.1 ferait donc du filtre un passage vers ce
+    que le cloisonnement réseau est censé rendre inaccessible.
+
+    On se connecte à l'adresse examinée, jamais à un nom résolu une seconde
+    fois : entre deux résolutions, un DNS hostile peut changer de réponse.
+    """
+    derniere = None
+    for famille, genre, proto, _nom, adresse in socket.getaddrinfo(
+            host, port, 0, socket.SOCK_STREAM):
+        if adresse_interne(adresse[0]):
+            if derniere is None:
+                derniere = AdresseInterne(host)
+            continue
+        s = socket.socket(famille, genre, proto)
+        s.settimeout(timeout)
+        try:
+            s.connect(adresse)
+            return s
+        except OSError as exc:
+            s.close()
+            derniere = exc
+    raise derniere or OSError("aucune adresse pour %s" % host)
+
+
+def tunnel(a, b):
+    try:
+        while True:
+            r, _, _ = select.select([a, b], [], [], 60)
+            if not r:
+                break
+            for s in r:
+                data = s.recv(TAILLE)
+                if not data:
+                    return
+                (b if s is a else a).sendall(data)
+    except OSError:
+        pass
+
+
+def echapper(texte):
+    """Le nom d'hôte vient du site visité : il n'entre jamais tel quel dans du
+    HTML. Ce sont trois lignes, et c'est la différence entre une page
+    d'information et une page qu'on peut détourner."""
+    return (str(texte or "")
+            .replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            .replace('"', "&quot;"))
+
+
+# ── La page de blocage, dans la langue de l'utilisateur ────────────────────
+# Ce filtre ne lit aucun fichier hors de Python — son profil AppArmor
+# l'interdit, et c'est voulu : il est exposé à tout ce qu'un site lui envoie.
+# Il ne peut donc pas charger les traductions. codebyr-space les lui donne,
+# déjà traduites, au lancement (CODEBYR_PAGE_BLOCAGE, voir
+# usr/share/codebyr/page_blocage.py, qui reprend ces textes à l'identique —
+# un test le vérifie). Faute de quoi, la page reste en français.
+TEXTES = {
+    "langue": u"fr",
+    "titre_onglet": u"Site bloqué — Codebyr",
+    "bandeau": u"Espace à réseau restreint",
+    "interne_titre": u"Ce site mène à votre réseau local",
+    "interne_detail": (u"<code>%s</code> est autorisé, mais son adresse désigne cette "
+                       u"machine ou un appareil de votre réseau — box, imprimante, "
+                       u"NAS — et non un site Internet.<br><br>"
+                       u"Un Espace à réseau restreint n'y a jamais accès : c'est ce "
+                       u"qui empêche un nom de domaine détourné de servir de passage "
+                       u"vers vos autres appareils."),
+    "banque_titre": u"Ce site n'est pas celui de votre banque",
+    "banque_detail": (u"L'Espace Banque ne peut joindre que les adresses que vous "
+                      u"avez déclarées. <code>%s</code> n'en fait pas partie.<br><br>"
+                      u"Si votre banque a réellement besoin de ce site pour "
+                      u"fonctionner, ouvrez <b>Configuration Codebyr</b> : il vous "
+                      u"sera proposé dans la liste des sites bloqués."),
+    "vide_titre": u"Aucun site n'est encore autorisé ici",
+    "vide_detail": (u"Ouvrez <b>Configuration Codebyr</b> et ajoutez l'adresse de "
+                    u"votre banque. Elle sera alors la seule joignable dans cet "
+                    u"Espace — c'est ce qui rend un lien d'hameçonnage inoffensif "
+                    u"quand il s'ouvre ici par mégarde."),
+}
+
+
+def textes_recus(environ):
+    """Les textes de la page : ceux que codebyr-space a donnés, vérifiés un à
+    un. Une clé inconnue est ignorée ; une valeur qui n'est pas un texte, ou
+    qui n'a pas exactement les mêmes « %s » que le français, aussi — la page
+    reste alors en français plutôt que de casser. La langue n'est acceptée
+    que sous la forme d'un code (« en », « pt_BR »)."""
+    textes = dict(TEXTES)
+    try:
+        recus = json.loads(environ.get("CODEBYR_PAGE_BLOCAGE") or "{}")
+    except ValueError:
+        return textes
+    if not isinstance(recus, dict):
+        return textes
+    for cle, francais in TEXTES.items():
+        valeur = recus.get(cle)
+        if not isinstance(valeur, str) or not valeur:
+            continue
+        if cle == "langue":
+            if re.fullmatch(r"[a-z]{2,3}(_[A-Z]{2})?", valeur):
+                textes[cle] = valeur
+        elif re.findall(r"%.", valeur) == re.findall(r"%.", francais):
+            textes[cle] = valeur
+    return textes
+
+
+TEXTES_PAGE = dict(TEXTES)
+
+PAGE = u"""<!doctype html><html lang="%s"><meta charset="utf-8">
+<title>%s</title>
+<style>
+ body{margin:0;min-height:100vh;display:flex;align-items:center;
+      justify-content:center;background:#0A1318;color:#E7EEF1;
+      font-family:system-ui,sans-serif;padding:24px}
+ .c{max-width:34rem;text-align:center}
+ h1{font-size:1.6rem;margin:.6rem 0}
+ p{line-height:1.6;color:#B9C7CE}
+ code{background:#16242c;padding:.15rem .4rem;border-radius:5px;color:#E7EEF1}
+ .t{display:inline-block;margin-bottom:.4rem;padding:.2rem .7rem;border-radius:99px;
+    background:#2FA36B22;color:#2FA36B;font-size:.8rem;font-weight:700}
+</style>
+<div class="c"><span class="t">%s</span>
+<h1>%s</h1><p>%s</p></div>"""
+
+
+def bloque(client, host, patterns=(), interne=False):
+    t = TEXTES_PAGE
+    if interne:
+        titre, detail = t["interne_titre"], t["interne_detail"] % echapper(host)
+    elif patterns:
+        titre, detail = t["banque_titre"], t["banque_detail"] % echapper(host)
+    else:
+        titre, detail = t["vide_titre"], t["vide_detail"]
+    corps = (PAGE % (t["langue"], t["titre_onglet"], t["bandeau"], titre, detail)).encode("utf-8")
+    entete = (b"HTTP/1.1 403 Forbidden\r\n"
+              b"Content-Type: text/html; charset=utf-8\r\n"
+              b"Content-Length: " + str(len(corps)).encode() + b"\r\n"
+              b"Connection: close\r\n\r\n")
+    try:
+        client.sendall(entete + corps)
+    except OSError:
+        pass
+
+
+# ── SOCKS5 (RFC 1928) — strictement ce qui sert ici ────────────────────────
+# Le filtre n'était joignable que par un navigateur configuré en proxy HTTP.
+# Tout le reste — un client de messagerie, un outil en ligne de commande, une
+# application quelconque lancée dans l'Espace — passait à côté. SOCKS5 est le
+# protocole que ces programmes savent presque tous parler.
+SOCKS_V5 = 0x05
+SOCKS_SANS_AUTH = 0x00
+SOCKS_CONNECT = 0x01
+SOCKS_IPV4, SOCKS_DOMAINE, SOCKS_IPV6 = 0x01, 0x03, 0x04
+SOCKS_OK, SOCKS_REFUS, SOCKS_CMD_REFUSEE = 0x00, 0x02, 0x07
+
+
+def lire_exactement(sock, taille):
+    """Lit exactement `taille` octets. TCP peut couper n'importe où : se
+    contenter d'un `recv` est un bogue qui n'apparaît qu'en charge."""
+    morceaux = b""
+    while len(morceaux) < taille:
+        bout = sock.recv(taille - len(morceaux))
+        if not bout:
+            raise OSError("connexion fermée en cours de lecture")
+        morceaux += bout
+    return morceaux
+
+
+def reponse_socks(code):
+    """Réponse SOCKS5. L'adresse de liaison renvoyée n'intéresse personne pour
+    un CONNECT : on renvoie 0.0.0.0:0, ce que font tous les serveurs."""
+    return bytes([SOCKS_V5, code, 0x00, SOCKS_IPV4, 0, 0, 0, 0, 0, 0])
+
+
+def gerer_socks(client, patterns, debut):
+    """Poignée de main SOCKS5, puis EXACTEMENT le même filtrage que pour HTTP."""
+    # debut = b"\x05" + nombre de méthodes + méthodes (souvent tout est là).
+    if len(debut) < 2:
+        debut += lire_exactement(client, 2 - len(debut))
+    nb_methodes = debut[1]
+    manquantes = nb_methodes - len(debut[2:])
+    if manquantes > 0:
+        lire_exactement(client, manquantes)
+    # On n'annonce que « sans authentification » : ce filtre est local à la
+    # machine, une authentification n'y ajouterait rien.
+    client.sendall(bytes([SOCKS_V5, SOCKS_SANS_AUTH]))
+
+    entete = lire_exactement(client, 4)
+    if entete[0] != SOCKS_V5:
+        return
+
+    # On lit la requête ENTIÈRE avant de décider, même pour la refuser. Fermer
+    # une connexion sur laquelle il reste des octets non lus fait envoyer un
+    # RST par la pile TCP : le refus qu'on vient d'écrire est alors jeté, et le
+    # client ne voit qu'une connexion coupée sans savoir pourquoi.
+    genre = entete[3]
+    if genre == SOCKS_DOMAINE:
+        longueur = lire_exactement(client, 1)[0]
+        host = lire_exactement(client, longueur).decode("latin-1")
+    elif genre == SOCKS_IPV4:
+        host = socket.inet_ntop(socket.AF_INET, lire_exactement(client, 4))
+    elif genre == SOCKS_IPV6:
+        host = socket.inet_ntop(socket.AF_INET6, lire_exactement(client, 16))
+    else:
+        client.sendall(reponse_socks(SOCKS_CMD_REFUSEE))
+        return
+    port = int.from_bytes(lire_exactement(client, 2), "big")
+
+    if entete[1] != SOCKS_CONNECT:
+        # Ni BIND ni UDP ASSOCIATE : ils ouvriraient des chemins que ce filtre
+        # ne sait pas contrôler. Les refuser vaut mieux que les ignorer.
+        client.sendall(reponse_socks(SOCKS_CMD_REFUSEE))
+        return
+
+    host = hote_propre(host)
+    if not autorise(host, patterns):
+        journaliser(host)
+        client.sendall(reponse_socks(SOCKS_REFUS))
+        return
+
+    try:
+        amont = connecter(host, port)
+    except AdresseInterne:
+        client.sendall(reponse_socks(SOCKS_REFUS))
+        return
+    client.sendall(reponse_socks(SOCKS_OK))
+    client.settimeout(None)
+    tunnel(client, amont)
+    amont.close()
+
+
+def gerer(client, patterns):
+    try:
+        client.settimeout(30)
+        premier = client.recv(TAILLE)
+        if not premier:
+            client.close()
+            return
+
+        # Le premier octet suffit à trancher : 0x05 pour SOCKS5, une lettre
+        # d'une méthode HTTP sinon. Les deux protocoles cohabitent donc sur le
+        # même port, sans réglage supplémentaire pour l'utilisateur.
+        if premier[0] == SOCKS_V5:
+            gerer_socks(client, patterns, premier)
+            return
+
+        ligne = premier.split(b"\r\n", 1)[0].decode("latin-1", "replace")
+        parts = ligne.split()
+        if len(parts) < 2:
+            client.close()
+            return
+        methode, cible = parts[0], parts[1]
+
+        if methode.upper() == "CONNECT":
+            # « [2001:db8::1]:443 » : on coupe APRÈS le crochet fermant, sinon
+            # le découpage tombe au milieu de l'adresse IPv6.
+            if cible.startswith("[") and "]" in cible:
+                hote_brut, _, reste = cible.partition("]")
+                host = hote_propre(hote_brut + "]")
+                port = int(reste.lstrip(":")) if reste.lstrip(":") else 443
+            else:
+                host = hote_propre(cible.rsplit(":", 1)[0])
+                port = int(cible.rsplit(":", 1)[1]) if ":" in cible else 443
+            if not autorise(host, patterns):
+                journaliser(host)
+                bloque(client, host, patterns)
+                client.close()
+                return
+            try:
+                amont = connecter(host, port)
+            except AdresseInterne:
+                bloque(client, host, patterns, interne=True)
+                return
+            client.sendall(b"HTTP/1.1 200 Connection established\r\n\r\n")
+            client.settimeout(None)
+            tunnel(client, amont)
+            amont.close()
+        else:
+            # HTTP simple : extraire l'hôte (Host: ou URL absolue)
+            host = ""
+            for l in premier.split(b"\r\n"):
+                if l.lower().startswith(b"host:"):
+                    brut = l.split(b":", 1)[1].strip().decode("latin-1")
+                    if brut.startswith("[") and "]" in brut:
+                        brut = brut.partition("]")[0] + "]"
+                    elif ":" in brut:
+                        brut = brut.rsplit(":", 1)[0]
+                    host = hote_propre(brut)
+                    break
+            if not autorise(host, patterns):
+                journaliser(host)
+                bloque(client, host, patterns)
+                client.close()
+                return
+            try:
+                amont = connecter(host, 80)
+            except AdresseInterne:
+                bloque(client, host, patterns, interne=True)
+                return
+            amont.sendall(premier)
+            client.settimeout(None)
+            tunnel(client, amont)
+            amont.close()
+    except (OSError, ValueError):
+        pass
+    finally:
+        try:
+            client.close()
+        except OSError:
+            pass
+
+
+def main(argv):
+    global JOURNAL, _VERROU, TEXTES_PAGE
+    TEXTES_PAGE = textes_recus(os.environ)
+    args = argv[1:]
+    if not args:
+        sys.stderr.write(__doc__)
+        return 2
+
+    srv = None
+    if args[0] == "--fd" and len(args) >= 2:
+        # Socket héritée du parent : elle écoute déjà, rien à ouvrir.
+        srv = socket.socket(fileno=int(args[1]))
+        args = args[2:]
+    else:
+        port = int(args[0])
+        args = args[1:]
+
+    if len(args) >= 2 and args[0] == "--journal":
+        JOURNAL = args[1]
+        args = args[2:]
+    _VERROU = threading.Lock()
+    patterns = args
+
+    if srv is None:
+        srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        srv.bind(("127.0.0.1", port))
+        srv.listen(64)
+    sys.stderr.write("codebyr-net-proxy : filtre actif (%d domaine(s))\n" % len(patterns))
+    places = threading.BoundedSemaphore(64)
+
+    def traiter(client):
+        try:
+            gerer(client, patterns)
+        finally:
+            places.release()
+
+    while True:
+        try:
+            client, _ = srv.accept()
+        except OSError:
+            break
+        if not places.acquire(blocking=False):
+            client.close()
+            continue
+        threading.Thread(target=traiter, args=(client,), daemon=True).start()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

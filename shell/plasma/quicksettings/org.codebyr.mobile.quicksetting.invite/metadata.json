@@ -1,0 +1,12 @@
+{
+  "KPackageStructure": "KPackage/GenericQML",
+  "KPlugin": {
+    "Authors": [{ "Name": "Codebyr OS" }],
+    "Description": "Prêter le téléphone en session invité éphémère sans mot de passe",
+    "Icon": "user-identity",
+    "Id": "org.codebyr.mobile.quicksetting.invite",
+    "License": "GPL-3.0-or-later",
+    "Name": "Mode invité",
+    "Version": "1.0"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "KPackageStructure": "KPackage/GenericQML",
+  "KPlugin": {
+    "Authors": [{ "Name": "Codebyr OS" }],
+    "Description": "Ouvrir le Sceau tactile et changer d'Espace",
+    "Icon": "codebyr-logo",
+    "Id": "org.codebyr.mobile.quicksetting.espaces",
+    "License": "GPL-3.0-or-later",
+    "Name": "Espaces Codebyr",
+    "Version": "1.0"
+  }
+}

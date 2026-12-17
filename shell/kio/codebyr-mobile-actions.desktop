@@ -1,0 +1,30 @@
+[Desktop Entry]
+Type=Service
+MimeType=application/octet-stream;all/allfiles;
+Actions=OuvrirJetable;AdopterFichier;ConfianceSupport;RetirerConfianceSupport;
+X-KDE-Submenu=Codebyr OS
+X-KDE-Submenu[fr]=Codebyr OS
+
+[Desktop Action OuvrirJetable]
+Name=Open in Disposable (offline)
+Name[fr]=Ouvrir en Jetable (hors-ligne)
+Icon=io.codebyr.Jetable
+Exec=/usr/bin/codebyr-mobile-partage --jetable %f
+
+[Desktop Action AdopterFichier]
+Name=This file belongs to me
+Name[fr]=Ce fichier m'appartient
+Icon=checkmark
+Exec=/usr/bin/codebyr-mobile-partage --adopter %f
+
+[Desktop Action ConfianceSupport]
+Name=Trust this USB/SD storage
+Name[fr]=Faire confiance à ce support USB/SD
+Icon=drive-removable-media-usb
+Exec=/usr/bin/codebyr-mobile-partage --confiance-support %f
+
+[Desktop Action RetirerConfianceSupport]
+Name=Remove trust from this USB/SD storage
+Name[fr]=Retirer la confiance à ce support USB/SD
+Icon=emblem-remove
+Exec=/usr/bin/codebyr-mobile-partage --retirer-confiance %f

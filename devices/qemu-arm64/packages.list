@@ -1,0 +1,6 @@
+# Codebyr OS Mobile — paquets spécifiques à la cible QEMU arm64.
+linux-image-arm64
+initramfs-tools
+e2fsprogs
+dosfstools
+systemd-cryptsetup

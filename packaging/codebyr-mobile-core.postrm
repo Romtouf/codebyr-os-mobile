@@ -1,0 +1,23 @@
+#!/bin/sh
+# Codebyr OS Mobile — après retrait de codebyr-mobile-core.
+set -e
+
+DEBIAN_OS_RELEASE=/usr/lib/os-release.debian
+retirer_la_deviation() {
+	[ "$(dpkg-divert --listpackage /usr/lib/os-release)" = "codebyr-mobile-core" ] || return 0
+	if [ -e "$DEBIAN_OS_RELEASE" ]; then
+		cp -a "$DEBIAN_OS_RELEASE" /usr/lib/os-release.codebyr-retour
+		mv -f /usr/lib/os-release.codebyr-retour /usr/lib/os-release
+	fi
+	dpkg-divert --package codebyr-mobile-core --remove --no-rename \
+		--divert "$DEBIAN_OS_RELEASE" /usr/lib/os-release >/dev/null
+	rm -f "$DEBIAN_OS_RELEASE"
+}
+
+case "$1" in
+	remove|abort-install|disappear)
+		retirer_la_deviation
+		;;
+esac
+
+exit 0

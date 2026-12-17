@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "nom": "halium-snapdragon",
+  "type": "halium",
+  "facteur_forme": "mobile",
+  "bureau": "KDE",
+  "gestionnaire_session": "sddm",
+  "gpu": {
+    "famille": "adreno",
+    "montages": ["/dev/kgsl-3d0", "/dev/ion", "/dev/dma_heap"],
+    "acl": [
+      { "dossier": "/dev", "motif": "kgsl-3d[0-9]" },
+      { "dossier": "/dev", "motif": "ion" },
+      { "dossier": "/dev/dma_heap", "motif": "[a-z0-9_-]{1,32}" }
+    ],
+    "sondes": ["/dev/dri", "/dev/kgsl-3d0", "/dev/ion", "/dev/dma_heap"],
+    "gid": 1003
+  },
+  "binder": {
+    "actif": true,
+    "montages": ["/dev/binder", "/dev/hwbinder", "/dev/vndbinder"],
+    "acl": [
+      { "dossier": "/dev", "motif": "(?:hw|vnd)?binder" }
+    ],
+    "sondes": ["/dev/binder", "/dev/hwbinder", "/dev/vndbinder"],
+    "gid": null
+  },
+  "reseau": {
+    "paranoid_gid": 3003
+  },
+  "seccomp": {
+    "profil_gpu": "halium-gpu",
+    "profil_sans_gpu": "halium-sans-gpu"
+  },
+  "modem": "ofono",
+  "audio": "pipewire-pulseaudio-hybris"
+}

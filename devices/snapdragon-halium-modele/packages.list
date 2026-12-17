@@ -1,0 +1,5 @@
+# Codebyr OS Mobile — paquets minimaux d'un appareil Snapdragon sous Halium.
+# La pile Halium Adreno vit dans backends/halium-snapdragon/.
+e2fsprogs
+parted
+systemd-cryptsetup

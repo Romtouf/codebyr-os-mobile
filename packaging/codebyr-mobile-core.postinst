@@ -1,0 +1,60 @@
+#!/bin/sh
+# Codebyr OS Mobile — post-installation de codebyr-mobile-core.
+set -e
+
+case "$1" in
+	configure)
+		for f in /usr/bin/codebyr-*; do
+			[ -f "$f" ] && chmod 755 "$f" || true
+		done
+		for f in /usr/lib/codebyr/codebyr-*; do
+			[ -f "$f" ] && chmod 755 "$f" || true
+		done
+
+		if [ ! -L /etc/os-release ] && grep -q '^ID=codebyr$' /usr/lib/os-release 2>/dev/null; then
+			rm -f /etc/os-release.codebyr-neuf
+			ln -s ../usr/lib/os-release /etc/os-release.codebyr-neuf
+			mv -f /etc/os-release.codebyr-neuf /etc/os-release
+		fi
+
+		if command -v update-desktop-database >/dev/null 2>&1; then
+			update-desktop-database -q /usr/share/applications 2>/dev/null || true
+		fi
+
+		CLE=/usr/share/codebyr/codebyr-signing-key.asc
+		TROUSSEAU=/usr/share/keyrings/codebyr-archive-keyring.gpg
+		if [ -f "$CLE" ] && command -v gpg >/dev/null 2>&1; then
+			mkdir -p /usr/share/keyrings
+			if gpg --dearmor < "$CLE" > "$TROUSSEAU.neuf" 2>/dev/null; then
+				chmod 0644 "$TROUSSEAU.neuf"
+				mv "$TROUSSEAU.neuf" "$TROUSSEAU"
+			else
+				rm -f "$TROUSSEAU.neuf"
+			fi
+		fi
+
+		SYSCTL_CODEBYR=/etc/sysctl.d/91-codebyr-noyau.conf
+		if [ -f "$SYSCTL_CODEBYR" ] && [ -x /usr/lib/systemd/systemd-sysctl ]; then
+			/usr/lib/systemd/systemd-sysctl "$SYSCTL_CODEBYR" 2>/dev/null || true
+		fi
+
+		if [ -x /usr/sbin/apparmor_parser ] && [ -x /usr/bin/aa-enabled ] \
+				&& /usr/bin/aa-enabled --quiet 2>/dev/null; then
+			for PROFIL in /etc/apparmor.d/codebyr-net-proxy /etc/apparmor.d/codebyr-uid; do
+				[ -f "$PROFIL" ] || continue
+				/usr/sbin/apparmor_parser --replace --write-cache "$PROFIL" 2>/dev/null || true
+			done
+		fi
+
+		if [ -d /run/systemd/system ] && [ -x /usr/bin/systemctl ]; then
+			/usr/bin/systemctl daemon-reload 2>/dev/null || true
+			/usr/bin/systemctl enable --now codebyr-uid.socket 2>/dev/null || true
+		fi
+
+		if [ -f /usr/bin/codebyr-durcir-poste ]; then
+			sh /usr/bin/codebyr-durcir-poste || true
+		fi
+		;;
+esac
+
+exit 0

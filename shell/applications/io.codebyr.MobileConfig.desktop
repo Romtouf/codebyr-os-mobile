@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Codebyr Settings
+Name[fr]=Configuration Codebyr
+Comment=Manage Spaces, banking shield, snapshots, encrypted backups and isolation checks
+Comment[fr]=Gérer les Espaces, la banque, les instantanés, la sauvegarde chiffrée et la vérification d'isolation
+Exec=/usr/bin/codebyr-mobile-config
+Icon=io.codebyr.Config
+Terminal=false
+Categories=System;Settings;Security;
+Keywords=spaces;bank;backup;isolation;settings;
+Keywords[fr]=espaces;banque;sauvegarde;isolation;configuration;

@@ -1,0 +1,19 @@
+#!/bin/sh
+# Codebyr OS Mobile — pré-installation de codebyr-mobile-core.
+set -e
+
+DEBIAN_OS_RELEASE=/usr/lib/os-release.debian
+
+case "$1" in
+	install|upgrade)
+		if [ "$(dpkg-divert --listpackage /usr/lib/os-release)" != "codebyr-mobile-core" ]; then
+			if [ -e /usr/lib/os-release ] && [ ! -e "$DEBIAN_OS_RELEASE" ]; then
+				cp -a /usr/lib/os-release "$DEBIAN_OS_RELEASE"
+			fi
+			dpkg-divert --package codebyr-mobile-core --add --no-rename \
+				--divert "$DEBIAN_OS_RELEASE" /usr/lib/os-release >/dev/null
+		fi
+		;;
+esac
+
+exit 0

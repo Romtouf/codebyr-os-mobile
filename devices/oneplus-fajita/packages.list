@@ -1,0 +1,7 @@
+# Codebyr OS Mobile — paquets spécifiques à OnePlus 6T (fajita, SDM845 mainline).
+# Partage le backend backends/mainline-snapdragon sans duplication.
+linux-image-arm64
+e2fsprogs
+parted
+qbootctl
+abootimg

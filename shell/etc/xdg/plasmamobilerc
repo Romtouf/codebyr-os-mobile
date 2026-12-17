@@ -1,0 +1,11 @@
+[General]
+# Ergonomie Android moderne : barre de gestes par défaut (glisser haut = Accueil,
+# glisser et maintenir = Multitâche en cartes, bord = Retour). Bascule vers
+# 3 boutons classiques disponible dans Configuration Codebyr / Réglages Plasma.
+navigationPanelEnabled=false
+gesturePanelEnabled=true
+animationsEnabled=true
+convergenceModeEnabled=false
+
+[QuickSettings]
+enabledQuickSettings=org.kde.plasma.quicksetting.wifi,org.kde.plasma.quicksetting.mobiledata,org.kde.plasma.quicksetting.bluetooth,org.kde.plasma.quicksetting.flashlight,org.kde.plasma.quicksetting.airplanemode,org.codebyr.mobile.quicksetting.micro,org.codebyr.mobile.quicksetting.espaces,org.codebyr.mobile.quicksetting.jetable,org.codebyr.mobile.quicksetting.invite,org.kde.plasma.quicksetting.screenrotation,org.kde.plasma.quicksetting.nightcolor

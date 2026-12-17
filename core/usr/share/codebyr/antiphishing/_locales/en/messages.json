@@ -1,0 +1,78 @@
+{
+  "nom_extension": {
+    "message": "Codebyr — Anti-phishing shield"
+  },
+  "description_extension": {
+    "message": "Warns you when a site imitates a bank protected by Codebyr OS."
+  },
+  "titre": {
+    "message": "Warning — suspicious site"
+  },
+  "ressemble": {
+    "message": "This site ($HOTE$) looks like your bank's site ($BANQUE$) but it is not the official one.",
+    "placeholders": {
+      "hote": {
+        "content": "$1",
+        "example": "mabanque-securite.com"
+      },
+      "banque": {
+        "content": "$2",
+        "example": "mabanque.fr"
+      }
+    }
+  },
+  "deguise": {
+    "message": "Its address imitates ordinary letters with characters from another alphabet, or accented ones: behind its appearance, it is spelled “$HOTE$”.",
+    "placeholders": {
+      "hote": {
+        "content": "$1",
+        "example": "xn--mbanque-2fg.fr"
+      }
+    }
+  },
+  "jamais": {
+    "message": "Never enter your credentials here. For your bank, use the Codebyr OS Bank Space."
+  },
+  "quitter": {
+    "message": "Leave this site"
+  },
+  "legitime": {
+    "message": "This site is legitimate, don't warn me again"
+  },
+  "protection": {
+    "message": "Codebyr OS protection"
+  },
+  "refus_onglet": {
+    "message": "Site not in the list — Codebyr"
+  },
+  "refus_titre": {
+    "message": "This site is not in the list of the “$ESPACE$” Space",
+    "placeholders": {
+      "espace": {
+        "content": "$1",
+        "example": "Banque"
+      }
+    }
+  },
+  "refus_titre_sans_nom": {
+    "message": "This site is not in this Space's list"
+  },
+  "refus_detail": {
+    "message": "Codebyr did not open $HOTE$: this Space only opens the sites you have allowed in it.",
+    "placeholders": {
+      "hote": {
+        "content": "$1",
+        "example": "exemple.fr"
+      }
+    }
+  },
+  "refus_ajouter": {
+    "message": "If it belongs to your bank: Seal menu → Codebyr Settings → “Sites blocked”, click the + next to its name, then close and reopen this Space."
+  },
+  "refus_ailleurs": {
+    "message": "Otherwise, open it in the Browsing Space."
+  },
+  "refus_retour": {
+    "message": "Go back"
+  }
+}

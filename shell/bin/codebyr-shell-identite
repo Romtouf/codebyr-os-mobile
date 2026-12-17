@@ -1,0 +1,309 @@
+#!/usr/bin/python3 -I
+# -*- coding: utf-8 -*-
+"""Démon de confiance (session hôte) d'identification des Espaces pour Plasma Mobile.
+
+Rôle :
+  · Reçoit du compositeur KWin Wayland le PID vérifié (SO_PEERCRED) de la fenêtre
+    active ou de toute carte du multitâche.
+  · Résout l'Espace par l'UID noyau (/proc/<pid>/status + comptes.decomposer)
+    ou, en mode invité, par filiation noyau (PPid + birth-<pid>).
+  · Publie l'état vérifié sur le bus D-Bus de la session HÔTE
+    (io.codebyr.MobileIdentite, inaccessible depuis les Espaces) et dans
+    $XDG_RUNTIME_DIR/codebyr/espace-actif.json (0600, hôte seul).
+  · Offre aussi une socket Unix locale (0600, vérifiée par SO_PEERCRED) et un
+    mode CLI (--pid <pid>) pour les vérifications automatisées.
+"""
+import argparse
+import json
+import os
+import shutil
+import signal
+import socket
+import struct
+import subprocess
+import sys
+import threading
+
+LIB_DEFAUT = "/usr/share/codebyr"
+LIB_MOBILE = "/usr/share/codebyr/mobile"
+for chemin in (os.environ.get("CODEBYR_LIB", LIB_DEFAUT),
+               os.environ.get("CODEBYR_MOBILE_LIB", LIB_MOBILE)):
+    if chemin and os.path.isdir(chemin) and chemin not in sys.path:
+        sys.path.insert(0, chemin)
+
+import identite_mobile  # noqa: E402
+
+NOM_DBUS = "io.codebyr.MobileIdentite"
+OBJET_DBUS = "/io/codebyr/MobileIdentite"
+INTERFACE_XML = """
+<node>
+  <interface name="io.codebyr.MobileIdentite">
+    <method name="IdentifierFenetre">
+      <arg type="i" name="pid" direction="in"/>
+      <arg type="s" name="etat_json" direction="out"/>
+    </method>
+    <method name="SignalerFenetreActive">
+      <arg type="i" name="pid" direction="in"/>
+      <arg type="s" name="fenetre_id" direction="in"/>
+      <arg type="s" name="etat_json" direction="out"/>
+    </method>
+    <method name="FenetreFermee">
+      <arg type="s" name="fenetre_id" direction="in"/>
+    </method>
+    <method name="EtatActif">
+      <arg type="s" name="etat_json" direction="out"/>
+    </method>
+    <method name="FenetresOuvertes">
+      <arg type="s" name="fenetres_json" direction="out"/>
+    </method>
+    <signal name="EspaceActifChange">
+      <arg type="s" name="etat_json"/>
+    </signal>
+  </interface>
+</node>
+"""
+
+
+def _dossier_runtime():
+    base = os.environ.get("XDG_RUNTIME_DIR") or "/run/user/%d" % os.getuid()
+    dossier = os.path.join(base, "codebyr")
+    os.makedirs(dossier, mode=0o700, exist_ok=True)
+    os.chmod(dossier, 0o700)
+    return dossier
+
+
+SOUPAPE_PRESSE_PAPIERS = os.path.expanduser("~/.config/codebyr/presse-papiers-libre")
+
+
+def _vider_presse_papiers():
+    """Protection temporelle : vide le presse-papiers Wayland au changement d'Espace."""
+    if os.path.exists(SOUPAPE_PRESSE_PAPIERS):
+        return
+    wl_copy = shutil.which("wl-copy")
+    if wl_copy:
+        try:
+            subprocess.Popen([wl_copy, "--clear"], stdin=subprocess.DEVNULL,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError:
+            pass
+
+
+class EtatMobile:
+    """État en mémoire + persistance atomique hôte seul de l'Espace actif."""
+
+    def __init__(self, dossier_etat):
+        self._verrou = threading.Lock()
+        self._dossier = dossier_etat
+        self._actif = identite_mobile._identite_hote()
+        self._fenetres = {}
+        self._callbacks = []
+        self._ecrire_json("espace-actif.json", self._actif)
+        self._ecrire_json("fenetres-ouvertes.json", {})
+
+    def abonner(self, fn):
+        self._callbacks.append(fn)
+
+    def _ecrire_json(self, nom, donnees):
+        cible = os.path.join(self._dossier, nom)
+        tmp = cible + ".neuf"
+        drapeaux = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+        fd = os.open(tmp, drapeaux, 0o600)
+        try:
+            os.write(fd, (json.dumps(donnees, ensure_ascii=False) + "\n").encode("utf-8"))
+        finally:
+            os.close(fd)
+        os.replace(tmp, cible)
+
+    def identifier(self, pid):
+        return identite_mobile.resoudre_pid(int(pid))
+
+    def signaler_active(self, pid, fenetre_id=""):
+        etat = self.identifier(pid)
+        changement_espace = False
+        with self._verrou:
+            if fenetre_id:
+                self._fenetres[str(fenetre_id)] = dict(etat, pid=int(pid))
+                self._ecrire_json("fenetres-ouvertes.json", self._fenetres)
+            ancien_id = self._actif.get("id", "")
+            nouveau_id = etat.get("id", "")
+            changement_espace = bool(ancien_id != nouveau_id and (ancien_id or nouveau_id))
+            change = (etat != self._actif)
+            self._actif = etat
+            self._ecrire_json("espace-actif.json", etat)
+        if changement_espace:
+            _vider_presse_papiers()
+        if change:
+            payload = json.dumps(etat, ensure_ascii=False)
+            for fn in list(self._callbacks):
+                try:
+                    fn(payload)
+                except Exception:
+                    pass
+        return etat
+
+    def fenetre_fermee(self, fenetre_id):
+        with self._verrou:
+            self._fenetres.pop(str(fenetre_id), None)
+            self._ecrire_json("fenetres-ouvertes.json", self._fenetres)
+
+    def etat_actif(self):
+        with self._verrou:
+            return dict(self._actif)
+
+    def fenetres_ouvertes(self):
+        with self._verrou:
+            return dict(self._fenetres)
+
+
+def _pair_uid(client):
+    donnees = client.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED,
+                                struct.calcsize("3i"))
+    _pid, uid, _gid = struct.unpack("3i", donnees)
+    return uid
+
+
+def _servir_socket(etat, chemin_socket, arret):
+    uid_bureau = os.getuid()
+    try:
+        os.unlink(chemin_socket)
+    except FileNotFoundError:
+        pass
+    srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    srv.bind(chemin_socket)
+    os.chmod(chemin_socket, 0o600)
+    srv.listen(16)
+    srv.settimeout(1.0)
+    try:
+        while not arret.is_set():
+            try:
+                client, _ = srv.accept()
+            except TimeoutError:
+                continue
+            except OSError:
+                break
+            with client:
+                client.settimeout(5.0)
+                try:
+                    uid_pair = _pair_uid(client)
+                    if not identite_mobile.appelant_autorise(uid_pair, uid_bureau):
+                        client.sendall(b'{"ok": false, "erreur": "refuse"}\n')
+                        continue
+                    brut = client.recv(8192)
+                    req = json.loads(brut.decode("utf-8", "replace") or "{}")
+                    action = req.get("action")
+                    if action == "identifier":
+                        rep = {"ok": True, "etat": etat.identifier(req.get("pid", 0))}
+                    elif action == "active":
+                        rep = {"ok": True, "etat": etat.signaler_active(
+                            req.get("pid", 0), req.get("fenetre_id", ""))}
+                    elif action == "etat":
+                        rep = {"ok": True, "etat": etat.etat_actif()}
+                    elif action == "fenetres":
+                        rep = {"ok": True, "fenetres": etat.fenetres_ouvertes()}
+                    else:
+                        rep = {"ok": False, "erreur": "action inconnue"}
+                    client.sendall((json.dumps(rep, ensure_ascii=False) + "\n").encode("utf-8"))
+                except (OSError, ValueError):
+                    pass
+    finally:
+        srv.close()
+        try:
+            os.unlink(chemin_socket)
+        except OSError:
+            pass
+
+
+def _demarrer_dbus(etat, arret):
+    try:
+        from gi.repository import Gio, GLib
+    except ImportError:
+        return None
+    noeud = Gio.DBusNodeInfo.new_for_xml(INTERFACE_XML)
+    boucle = GLib.MainLoop()
+    connexion_box = [None]
+
+    def sur_methode(_conn, _sender, _path, _iface, methode, parametres, invocation):
+        if methode == "IdentifierFenetre":
+            (pid,) = parametres.unpack()
+            res = json.dumps(etat.identifier(pid), ensure_ascii=False)
+            invocation.return_value(GLib.Variant("(s)", (res,)))
+        elif methode == "SignalerFenetreActive":
+            pid, fid = parametres.unpack()
+            res = json.dumps(etat.signaler_active(pid, fid), ensure_ascii=False)
+            invocation.return_value(GLib.Variant("(s)", (res,)))
+        elif methode == "FenetreFermee":
+            (fid,) = parametres.unpack()
+            etat.fenetre_fermee(fid)
+            invocation.return_value(None)
+        elif methode == "EtatActif":
+            res = json.dumps(etat.etat_actif(), ensure_ascii=False)
+            invocation.return_value(GLib.Variant("(s)", (res,)))
+        elif methode == "FenetresOuvertes":
+            res = json.dumps(etat.fenetres_ouvertes(), ensure_ascii=False)
+            invocation.return_value(GLib.Variant("(s)", (res,)))
+
+    def emettre(payload):
+        conn = connexion_box[0]
+        if conn is not None:
+            try:
+                conn.emit_signal(None, OBJET_DBUS, NOM_DBUS, "EspaceActifChange",
+                                 GLib.Variant("(s)", (payload,)))
+            except Exception:
+                pass
+
+    etat.abonner(emettre)
+
+    def sur_bus(conn, _nom):
+        connexion_box[0] = conn
+        conn.register_object(OBJET_DBUS, noeud.interfaces[0], sur_methode, None, None)
+
+    Gio.bus_own_name(Gio.BusType.SESSION, NOM_DBUS, Gio.BusNameOwnerFlags.NONE,
+                     sur_bus, None, None)
+
+    def verifier_arret():
+        if arret.is_set():
+            boucle.quit()
+            return False
+        return True
+
+    GLib.timeout_add(500, verifier_arret)
+    return boucle
+
+
+def main(argv=None):
+    analyseur = argparse.ArgumentParser(description="Service d'identité UID Codebyr OS Mobile")
+    analyseur.add_argument("--pid", type=int, help="Résout un PID unique en JSON et quitte")
+    analyseur.add_argument("--sans-dbus", action="store_true",
+                           help="Écoute uniquement sur la socket Unix locale")
+    args = analyseur.parse_args(argv)
+
+    if args.pid is not None:
+        print(json.dumps(identite_mobile.resoudre_pid(args.pid), ensure_ascii=False))
+        return 0
+
+    dossier = _dossier_runtime()
+    etat = EtatMobile(dossier)
+    arret = threading.Event()
+
+    def stopper(_sig, _frame):
+        arret.set()
+
+    signal.signal(signal.SIGTERM, stopper)
+    signal.signal(signal.SIGINT, stopper)
+
+    chemin_socket = os.path.join(dossier, "identite.sock")
+    fil_sock = threading.Thread(target=_servir_socket, args=(etat, chemin_socket, arret), daemon=True)
+    fil_sock.start()
+
+    boucle = None if args.sans_dbus else _demarrer_dbus(etat, arret)
+    if boucle is not None:
+        boucle.run()
+    else:
+        while not arret.is_set():
+            arret.wait(1.0)
+    fil_sock.join(timeout=3.0)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

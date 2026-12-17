@@ -1,0 +1,12 @@
+{
+  "KPackageStructure": "KPackage/GenericQML",
+  "KPlugin": {
+    "Authors": [{ "Name": "Codebyr OS" }],
+    "Description": "Couper ou réactiver le microphone du téléphone (PipeWire)",
+    "Icon": "microphone-sensitivity-muted",
+    "Id": "org.codebyr.mobile.quicksetting.micro",
+    "License": "GPL-3.0-or-later",
+    "Name": "Couper le micro",
+    "Version": "1.0"
+  }
+}

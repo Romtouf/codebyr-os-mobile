@@ -1,0 +1,94 @@
+name: Codebyr OS Mobile CI (arm64)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  paquets-et-frontieres-arm64:
+    name: Cœur, shell et frontières réelles (Debian 13 arm64)
+    runs-on: ubuntu-24.04-arm
+    container:
+      image: debian:trixie
+      options: --privileged
+    timeout-minutes: 20
+    steps:
+      - name: Installer les outils de test et d'empaquetage
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends \
+            git ca-certificates python3 bubblewrap dbus-daemon libseccomp2 \
+            firefox-esr nodejs libnotify-bin python3-gi acl nftables iproute2 \
+            dpkg-dev shellcheck
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Vérifier les scripts mobile et KWin/Plasma JS
+        run: |
+          set -e
+          bash -n packaging/build-mobile-deb.sh \
+            scripts/build-rootfs.sh \
+            scripts/build-qemu-image.sh \
+            scripts/build-all.sh \
+            scripts/run-qemu.sh \
+            devices/begonia/installer-halium.sh \
+            devices/oneplus-enchilada/build-bootimg.sh \
+            devices/oneplus-fajita/build-bootimg.sh
+          sh -n scripts/audit-materiel.sh \
+            backends/halium-mediatek/session-halium-wayland.sh \
+            backends/halium-snapdragon/session-halium-wayland.sh \
+            devices/begonia/tester-chroot-trixie.sh
+          shellcheck --severity=error \
+            packaging/build-mobile-deb.sh \
+            packaging/codebyr-mobile-core.preinst \
+            packaging/codebyr-mobile-core.postinst \
+            packaging/codebyr-mobile-core.postrm \
+            scripts/build-rootfs.sh \
+            scripts/build-qemu-image.sh \
+            scripts/build-all.sh \
+            scripts/run-qemu.sh \
+            scripts/verifier-qemu.sh \
+            scripts/audit-materiel.sh \
+            backends/halium-mediatek/session-halium-wayland.sh \
+            backends/halium-snapdragon/session-halium-wayland.sh \
+            devices/begonia/tester-chroot-trixie.sh \
+            devices/begonia/installer-halium.sh \
+            devices/oneplus-enchilada/build-bootimg.sh \
+            devices/oneplus-fajita/build-bootimg.sh
+          bash scripts/build-all.sh --list
+          bash scripts/build-all.sh --all --dry-run
+          node --check shell/kwin/codebyr-mobile-espaces/contents/code/main.js
+          node --check shell/plasma/90-codebyr-mobile.js
+      - name: Construire et contrôler les paquets .deb arm64
+        run: |
+          set -e
+          CODEBYR_REPO="$PWD" bash packaging/build-mobile-deb.sh
+          for deb in packaging/dist/codebyr-mobile-core_*_arm64.deb \
+                     packaging/dist/codebyr-mobile-shell_*_arm64.deb \
+                     packaging/dist/codebyr-backend-*_arm64.deb; do
+            echo "==> Vérification $deb"
+            dpkg-deb --info "$deb"
+            python3 -B -c 'import sys, pathlib; sys.path.insert(0, "tools"); import verifier_paquet; verifier_paquet.verifier_droits(pathlib.Path(sys.argv[1]))' "$deb"
+          done
+      - name: Autoriser les espaces de noms utilisateur si possible
+        continue-on-error: true
+        run: |
+          sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          sysctl -w kernel.unprivileged_userns_clone=1 || true
+      - name: Préparer les comptes jetables du conteneur CI
+        run: |
+          mkdir -p /usr/share/codebyr
+          python3 -B tools/prototype_uid.py creer travail
+          python3 -B tools/prototype_uid.py creer navigation
+      - name: Exécuter la suite complète (frontières réelles arm64 incluses)
+        env:
+          CODEBYR_TEST_LINUX: '1'
+        run: python3 -B -m unittest discover -s tests -v
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: codebyr-mobile-arm64-debs
+          path: packaging/dist/codebyr-*_arm64.deb
+          retention-days: 14

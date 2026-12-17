@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to Codebyr OS Mobile
+Name[fr]=Bienvenue dans Codebyr OS Mobile
+Exec=/usr/bin/codebyr-mobile-bienvenue
+Icon=io.codebyr.Bienvenue
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2
+NoDisplay=true

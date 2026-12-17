@@ -1,0 +1,12 @@
+{
+  "KPackageStructure": "KPackage/GenericQML",
+  "KPlugin": {
+    "Authors": [{ "Name": "Codebyr OS" }],
+    "Description": "Ouvrir rapidement un Espace Jetable éphémère",
+    "Icon": "io.codebyr.Jetable",
+    "Id": "org.codebyr.mobile.quicksetting.jetable",
+    "License": "GPL-3.0-or-later",
+    "Name": "Ouvrir en Jetable",
+    "Version": "1.0"
+  }
+}

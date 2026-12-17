@@ -1,0 +1,104 @@
+#!/usr/bin/python3 -I
+# -*- coding: utf-8 -*-
+"""Multitâche coloré en cartes horizontales (façon Android) — Codebyr OS Mobile.
+
+Chaque carte porte la couleur et le badge de son Espace, lus uniquement depuis
+le service hôte codebyr-shell-identite (vérifiés par UID noyau).
+"""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+LIB_DEFAUT = "/usr/share/codebyr"
+LIB_MOBILE = "/usr/share/codebyr/mobile"
+for chemin in (os.environ.get("CODEBYR_LIB", LIB_DEFAUT),
+               os.environ.get("CODEBYR_MOBILE_LIB", LIB_MOBILE)):
+    if chemin and os.path.isdir(chemin) and chemin not in sys.path:
+        sys.path.insert(0, chemin)
+
+import comptes  # noqa: E402
+import identite_mobile  # noqa: E402
+from traduction import _  # noqa: E402
+
+QML_MULTITACHE = "/usr/share/codebyr/mobile/qml/Multitache.qml"
+
+
+def cartes_ouvertes(dossier_runtime=None):
+    """Liste structurée des cartes colorées issues de fenetres-ouvertes.json."""
+    if dossier_runtime is None:
+        base = os.environ.get("XDG_RUNTIME_DIR") or "/run/user/%d" % os.getuid()
+        dossier_runtime = os.path.join(base, "codebyr")
+    chemin = os.path.join(dossier_runtime, "fenetres-ouvertes.json")
+    try:
+        with open(chemin, encoding="utf-8") as f:
+            brut = json.load(f)
+    except (OSError, ValueError):
+        return []
+    if not isinstance(brut, dict):
+        return []
+    cartes = []
+    for fid, info in sorted(brut.items()):
+        if not isinstance(info, dict):
+            continue
+        est_espace = bool(info.get("est_espace"))
+        cartes.append({
+            "fenetre_id": str(fid),
+            "pid": int(info.get("pid") or 0),
+            "est_espace": est_espace,
+            "espace_id": str(info.get("id") or ""),
+            "espace_nom": str(info.get("nom") or _("Système")),
+            "couleur": identite_mobile.couleur_sure(info.get("couleur")) if est_espace else "#484F58",
+            "verifie": str(info.get("verifie") or "hote"),
+            "hors_ligne": bool(info.get("hors_ligne")),
+            "liste_blanche": bool(info.get("liste_blanche")),
+            "ephemere": bool(info.get("ephemere")),
+            "audio": info.get("audio", True) is not False,
+        })
+    return cartes
+
+
+def fermer_carte(esp_id):
+    if not comptes.espace_valide(esp_id):
+        return 2
+    return subprocess.call(["/usr/bin/codebyr-space", "close", esp_id])
+
+
+def textes_ui():
+    return {
+        "titre": _("Applications ouvertes"),
+        "vide": _("Aucune fenêtre d'Espace ouverte."),
+        "glisser_fermer": _("Glisser vers le haut ou toucher pour fermer l'Espace"),
+        "fermer_espace": _("Fermer cet Espace"),
+        "verifie_uid": _("Vérifié par compte noyau"),
+    }
+
+
+def main(argv=None):
+    analyseur = argparse.ArgumentParser(description="Multitâche coloré Codebyr OS Mobile")
+    analyseur.add_argument("--cartes", action="store_true", help="Liste les cartes en JSON")
+    analyseur.add_argument("--textes", action="store_true", help="Libellés traduits en JSON")
+    analyseur.add_argument("--fermer", metavar="ESPACE_ID", help="Ferme l'Espace d'une carte")
+    args = analyseur.parse_args(argv)
+
+    if args.cartes:
+        print(json.dumps(cartes_ouvertes(), ensure_ascii=False))
+        return 0
+    if args.textes:
+        print(json.dumps(textes_ui(), ensure_ascii=False))
+        return 0
+    if args.fermer:
+        return fermer_carte(args.fermer)
+    qml = shutil.which("qml6") or shutil.which("qml")
+    if not qml or not os.path.isfile(QML_MULTITACHE):
+        sys.stderr.write(_("Environnement QML indisponible.\n"))
+        return 1
+    env = dict(os.environ)
+    env.setdefault("QT_QPA_PLATFORM", "wayland")
+    return subprocess.call([qml, QML_MULTITACHE], env=env)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

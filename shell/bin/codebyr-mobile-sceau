@@ -1,0 +1,244 @@
+#!/usr/bin/python3 -I
+# -*- coding: utf-8 -*-
+"""Sceau tactile Codebyr OS Mobile — Espaces, état du poste et actions rapides.
+
+Parité complète avec le menu du Sceau PC :
+  · bascule, ouverture et fermeture d'Espaces en 2 appuis ;
+  · création d'Espaces personnalisés (nom + couleur #RRGGBB) ;
+  · état intégré du poste (verifier-poste + rappel redémarrage + backend + micro) ;
+  · accès direct Jetable, Mode invité, Multitâche coloré, Configuration et Assistant.
+"""
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+LIB_DEFAUT = "/usr/share/codebyr"
+LIB_MOBILE = "/usr/share/codebyr/mobile"
+for chemin in (os.environ.get("CODEBYR_LIB", LIB_DEFAUT),
+               os.environ.get("CODEBYR_MOBILE_LIB", LIB_MOBILE)):
+    if chemin and os.path.isdir(chemin) and chemin not in sys.path:
+        sys.path.insert(0, chemin)
+
+import autotest  # noqa: E402
+import comptes  # noqa: E402
+import identite_mobile  # noqa: E402
+import plateforme  # noqa: E402
+import registre  # noqa: E402
+from traduction import _  # noqa: E402
+
+QML_SCEAU = "/usr/share/codebyr/mobile/qml/Sceau.qml"
+FORME_COULEUR = re.compile(r"^#[0-9A-Fa-f]{6}\Z")
+
+
+def chemin_runtime(nom):
+    base = os.environ.get("XDG_RUNTIME_DIR") or "/run/user/%d" % os.getuid()
+    return os.path.join(base, "codebyr", nom)
+
+
+def lire_etat_actif():
+    try:
+        with open(chemin_runtime("espace-actif.json"), encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            return data
+    except (OSError, ValueError):
+        pass
+    return identite_mobile._identite_hote()
+
+
+def lire_fenetres_ouvertes():
+    try:
+        with open(chemin_runtime("fenetres-ouvertes.json"), encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            return data
+    except (OSError, ValueError):
+        pass
+    return {}
+
+
+def etat_micro_hote():
+    """Indique si le micro système est coupé (via PipeWire wpctl), ou None."""
+    wpctl = shutil.which("wpctl")
+    if not wpctl:
+        return None
+    try:
+        r = subprocess.run([wpctl, "get-volume", "@DEFAULT_AUDIO_SOURCE@"],
+                           capture_output=True, text=True, timeout=5)
+        if r.returncode == 0:
+            return "[MUTED]" in r.stdout
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return None
+
+
+def resume_poste():
+    """Synthèse temps réel pour le voyant intégré du Sceau (jamais rassurant par défaut)."""
+    try:
+        profil = plateforme.charger()
+        nom_backend = "%s (%s)" % (profil["nom"], profil["type"])
+    except (OSError, ValueError):
+        nom_backend = _("invalide")
+    redemarrage = os.path.exists(autotest.REDEMARRAGE)
+    micro_coupe = etat_micro_hote()
+    bwrap = bool(shutil.which("bwrap"))
+    banque_domaines = []
+    for esp in registre.charger().get("espaces", []):
+        res = esp.get("reseau") or {}
+        if res.get("mode") == "liste-blanche":
+            banque_domaines = list(res.get("domaines") or [])
+            break
+    if not bwrap:
+        niveau = "critique"
+        message = _("Isolation indisponible (bubblewrap manquant)")
+    elif redemarrage:
+        niveau = "attention"
+        message = _("Redémarrage recommandé pour appliquer une mise à jour noyau")
+    elif not banque_domaines:
+        niveau = "attention"
+        message = _("Bouclier actif — pensez à déclarer votre banque dans Configuration")
+    else:
+        niveau = "ok"
+        message = _("Bouclier actif et conforme")
+    return {
+        "niveau": niveau,
+        "message": message,
+        "backend": nom_backend,
+        "redemarrage": redemarrage,
+        "micro_coupe": micro_coupe,
+        "banque_configuree": bool(banque_domaines),
+    }
+
+
+def lister_espaces():
+    vue = registre.charger()
+    ouvertes = lire_fenetres_ouvertes()
+    actifs = {v.get("id") for v in ouvertes.values() if isinstance(v, dict) and v.get("id")}
+    sortie = []
+    for esp in vue.get("espaces", []):
+        if not isinstance(esp, dict) or not comptes.espace_valide(esp.get("id")):
+            continue
+        reseau = esp.get("reseau") if isinstance(esp.get("reseau"), dict) else {}
+        sortie.append({
+            "id": esp["id"],
+            "nom": esp.get("nom", esp["id"]),
+            "couleur": identite_mobile.couleur_sure(esp.get("couleur")),
+            "ephemere": bool(esp.get("ephemere")),
+            "audio": esp.get("audio", True) is not False,
+            "gpu": esp.get("gpu", True) is not False,
+            "mode_reseau": reseau.get("mode", "libre"),
+            "ouvert": esp["id"] in actifs,
+            "systeme": bool(esp.get("_systeme")),
+        })
+    return sortie
+
+
+def textes_ui():
+    return {
+        "titre": _("Sceau Codebyr"),
+        "sous_titre": _("Espaces isolés et état du téléphone"),
+        "creer_espace": _("Nouvel Espace"),
+        "ouvrir_jetable": _("Ouvrir en Jetable"),
+        "mode_invite": _("Mode invité"),
+        "multitache": _("Applications ouvertes"),
+        "config": _("Configuration Codebyr"),
+        "assistant": _("Assistant de sécurité"),
+        "fermer": _("Fermer"),
+        "jetable_desc": _("Jetable · effacé à la fermeture"),
+        "hors_ligne_desc": _("Hors-ligne · sans micro ni GPU"),
+        "liste_blanche_desc": _("Liste blanche · sans micro ni GPU"),
+        "blinde_desc": _("Blindé · compte séparé"),
+    }
+
+
+def ouvrir_espace(esp_id):
+    if not comptes.espace_valide(esp_id):
+        sys.stderr.write(_("Identifiant d'Espace invalide : %s\n") % esp_id)
+        return 2
+    subprocess.Popen(["/usr/bin/codebyr-space", "launch", esp_id],
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL)
+    return 0
+
+
+def fermer_espace(esp_id):
+    if not comptes.espace_valide(esp_id):
+        sys.stderr.write(_("Identifiant d'Espace invalide : %s\n") % esp_id)
+        return 2
+    return subprocess.call(["/usr/bin/codebyr-space", "close", esp_id])
+
+
+def creer_espace(nom, couleur):
+    nom = (nom or "").strip()
+    if not nom or len(nom) > 32:
+        sys.stderr.write(_("Nom d'Espace invalide.\n"))
+        return 2
+    if not FORME_COULEUR.match(couleur or ""):
+        sys.stderr.write(_("Couleur invalide (format attendu #RRGGBB).\n"))
+        return 2
+    return subprocess.call(["/usr/bin/codebyr-space", "create", nom, couleur])
+
+
+def ouvrir_lien_jetable(cible):
+    cible = (cible or "").strip()
+    if not cible:
+        return ouvrir_espace("jetable")
+    subprocess.Popen(["/usr/bin/codebyr-jetable", cible],
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL)
+    return 0
+
+
+def lancer_ui():
+    qml = shutil.which("qml6") or shutil.which("qml")
+    if not qml or not os.path.isfile(QML_SCEAU):
+        sys.stderr.write(_("Environnement QML indisponible.\n"))
+        return 1
+    env = dict(os.environ)
+    env.setdefault("QT_QPA_PLATFORM", "wayland")
+    return subprocess.call([qml, QML_SCEAU], env=env)
+
+
+def main(argv=None):
+    analyseur = argparse.ArgumentParser(description="Sceau tactile Codebyr OS Mobile")
+    analyseur.add_argument("--etat", action="store_true", help="Affiche l'Espace actif en JSON")
+    analyseur.add_argument("--espaces", action="store_true", help="Liste les Espaces en JSON")
+    analyseur.add_argument("--resume", action="store_true", help="État intégré du poste en JSON")
+    analyseur.add_argument("--textes", action="store_true", help="Libellés traduits pour QML")
+    analyseur.add_argument("--ouvrir", metavar="ID", help="Ouvre l'Espace indiqué")
+    analyseur.add_argument("--fermer", metavar="ID", help="Ferme l'Espace indiqué")
+    analyseur.add_argument("--creer", nargs=2, metavar=("NOM", "COULEUR"),
+                           help="Crée un Espace personnalisé")
+    analyseur.add_argument("--jetable", nargs="?", const="", metavar="URL_OU_FICHIER",
+                           help="Ouvre un lien ou un fichier en Jetable")
+    args = analyseur.parse_args(argv)
+
+    if args.etat:
+        print(json.dumps(lire_etat_actif(), ensure_ascii=False))
+        return 0
+    if args.espaces:
+        print(json.dumps(lister_espaces(), ensure_ascii=False))
+        return 0
+    if args.resume:
+        print(json.dumps(resume_poste(), ensure_ascii=False))
+        return 0
+    if args.textes:
+        print(json.dumps(textes_ui(), ensure_ascii=False))
+        return 0
+    if args.ouvrir:
+        return ouvrir_espace(args.ouvrir)
+    if args.fermer:
+        return fermer_espace(args.fermer)
+    if args.creer:
+        return creer_espace(args.creer[0], args.creer[1])
+    if args.jetable is not None:
+        return ouvrir_lien_jetable(args.jetable)
+    return lancer_ui()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

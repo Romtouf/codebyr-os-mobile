@@ -1,0 +1,8 @@
+# Codebyr OS Mobile — paquets Debian trixie arm64 pour le backend halium-snapdragon.
+# Les briques Halium/libhybris hors archives Debian figurent dans halium-packages.list.
+ofono
+lxc
+rfkill
+wireless-regdb
+pulseaudio-utils
+libglib2.0-bin

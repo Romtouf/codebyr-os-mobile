@@ -1,0 +1,79 @@
+# Codebyr OS Mobile — fragment defconfig noyau Linux 4.14 pour Redmi Note 8 Pro (begonia, MT6785).
+# Application sur l'arbre noyau Halium/begonia :
+#   ARCH=arm64 scripts/kconfig/merge_config.sh -m arch/arm64/configs/begonia_user_defconfig \
+#       codebyr-begonia.fragment
+#   make ARCH=arm64 olddefconfig
+
+# 1. Espaces de noms requis par bubblewrap et le Blindage
+CONFIG_NAMESPACES=y
+CONFIG_USER_NS=y
+CONFIG_PID_NS=y
+CONFIG_NET_NS=y
+CONFIG_IPC_NS=y
+CONFIG_UTS_NS=y
+CONFIG_SYSVIPC=y
+CONFIG_POSIX_MQUEUE=y
+
+# 2. Groupes de contrôle (plafonds RAM/tâches et gel en veille)
+CONFIG_CGROUPS=y
+CONFIG_MEMCG=y
+CONFIG_MEMCG_SWAP=y
+CONFIG_CGROUP_PIDS=y
+CONFIG_CGROUP_FREEZER=y
+CONFIG_CGROUP_DEVICE=y
+CONFIG_CPUSETS=y
+CONFIG_CGROUP_SCHED=y
+
+# 3. Filtre seccomp BPF en liste d'autorisation
+CONFIG_SECCOMP=y
+CONFIG_SECCOMP_FILTER=y
+CONFIG_BPF_SYSCALL=y
+
+# 4. ACL POSIX et attributs étendus (codebyr-uid setfacl + provenance.py)
+CONFIG_FS_POSIX_ACL=y
+CONFIG_TMPFS=y
+CONFIG_TMPFS_POSIX_ACL=y
+CONFIG_TMPFS_XATTR=y
+CONFIG_EXT4_FS_POSIX_ACL=y
+CONFIG_EXT4_FS_SECURITY=y
+CONFIG_EXT4_FS_XATTR=y
+
+# 5. Pare-feu nftables (policy drop en entrée)
+CONFIG_NETFILTER=y
+CONFIG_NF_TABLES=y
+CONFIG_NF_TABLES_INET=y
+CONFIG_NFT_CT=y
+CONFIG_NFT_REJECT=y
+CONFIG_NFT_REJECT_INET=y
+CONFIG_NF_CONNTRACK=y
+
+# 6. Confinement AppArmor (optionnel si vendor Halium impose SELinux ; voir SECURITY.md)
+CONFIG_SECURITY_APPARMOR=y
+CONFIG_SECURITY_APPARMOR_HASH=y
+CONFIG_SECURITY_APPARMOR_HASH_DEFAULT=y
+CONFIG_DEFAULT_SECURITY_APPARMOR=y
+
+# 7. Réseau standard Linux (recommandé ; si laissé actif, halium-mediatek gère GID 3003)
+# CONFIG_ANDROID_PARANOID_NETWORK is not set
+
+# 8. Chiffrement et mémoire zram
+CONFIG_BLK_DEV_DM=y
+CONFIG_DM_CRYPT=y
+CONFIG_CRYPTO_AES=y
+CONFIG_CRYPTO_XTS=y
+CONFIG_CRYPTO_SHA256=y
+CONFIG_CRYPTO_SHA512=y
+CONFIG_ZRAM=y
+
+# 9. Dépendances système systemd / Flatpak / bwrap sur Debian trixie
+CONFIG_DEVTMPFS=y
+CONFIG_DEVTMPFS_MOUNT=y
+CONFIG_FHANDLE=y
+CONFIG_EPOLL=y
+CONFIG_SIGNALFD=y
+CONFIG_TIMERFD=y
+CONFIG_INOTIFY_USER=y
+CONFIG_FANOTIFY=y
+CONFIG_KEYS=y
+CONFIG_UNIX_DIAG=y
+CONFIG_INET_DIAG=y
