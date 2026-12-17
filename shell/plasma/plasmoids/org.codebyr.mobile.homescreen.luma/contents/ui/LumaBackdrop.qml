@@ -1,4 +1,4 @@
-// Codebyr OS Mobile — moteur de fond procédural (24 œuvres) et 12 Mondes Animés Luma.
+// Codebyr OS Mobile — moteur de fond statique (24 œuvres + 12 ambiances Luma, 0 % CPU).
 import QtQuick
 
 Item {
@@ -7,8 +7,8 @@ Item {
     property string wallpaperSource: "PROCEDURAL_ART"
     property string artworkId: "COPPER_DUSK"
     property string localImagePath: ""
-    property string motionWorld: "AURORA"
-    property string motionPerformance: "ECO_30FPS"
+    property string motionWorld: "NONE"
+    property string motionPerformance: "STILL_FRAME"
     property string weatherCondition: "SUNNY"
     property color accentColor: "#E8A87C"
     property real brightness: 0.88
@@ -18,9 +18,7 @@ Item {
 
     property real phase: 0.18
 
-    readonly property bool doitAnimer: motionWorld !== "NONE" &&
-        motionPerformance !== "STILL_FRAME" &&
-        !(motionPerformance === "PAUSE_IDLE" && isIdle)
+    readonly property bool doitAnimer: false
 
     onArtworkIdChanged: toileOeuvre.requestPaint()
     onWallpaperSourceChanged: toileOeuvre.requestPaint()
@@ -29,16 +27,6 @@ Item {
     onAccentColorChanged: toileMonde.requestPaint()
     onBrightnessChanged: toileVignette.requestPaint()
     onVignetteChanged: toileVignette.requestPaint()
-
-    Timer {
-        interval: fond.motionPerformance === "ECO_30FPS" ? 90 : 45
-        running: fond.visible && fond.doitAnimer
-        repeat: true
-        onTriggered: {
-            fond.phase = (fond.phase + (fond.motionPerformance === "ECO_30FPS" ? 0.004 : 0.003)) % 1.0;
-            toileMonde.requestPaint();
-        }
-    }
 
     // 1. Fond procédural 24 œuvres / Cycle solaire / Météo vivante / OLED noir pur.
     Canvas {

@@ -37,7 +37,8 @@ class MoteurLinuxLuma(unittest.TestCase):
             self.assertEqual(reg["themeId"], "EDITORIAL_COPPER")
             self.assertEqual(reg["scenario"], "PURE_DOCK")
             self.assertEqual(reg["artworkId"], "COPPER_DUSK")
-            self.assertEqual(reg["motionWorld"], "AURORA")
+            self.assertEqual(reg["motionWorld"], "NONE")
+            self.assertEqual(reg["motionPerformance"], "STILL_FRAME")
             self.assertEqual(reg["clock"]["style"], "EDITORIAL_SERIF")
             self.assertEqual(reg["dock"]["surface"], "FLOWING_GLASS")
             self.assertFalse(reg["weatherEnabled"])
@@ -221,6 +222,10 @@ console.log(JSON.stringify({
             self.assertEqual(propre.count("{"), propre.count("}"), nom)
             self.assertEqual(propre.count("("), propre.count(")"), nom)
             self.assertEqual(propre.count("["), propre.count("]"), nom)
+        with open(os.path.join(LUMA_UI, "LumaBackdrop.qml"), encoding="utf-8") as f:
+            backdrop = f.read()
+        self.assertNotIn("Timer {", backdrop, "le fond Luma doit rester strictement statique")
+        self.assertIn("readonly property bool doitAnimer: false", backdrop)
 
     def test_qml_qt6_quicksettings_plasma63_et_ram_qemu_8192(self):
         with open(os.path.join(RACINE, "core", "packages.list"), encoding="utf-8") as f:

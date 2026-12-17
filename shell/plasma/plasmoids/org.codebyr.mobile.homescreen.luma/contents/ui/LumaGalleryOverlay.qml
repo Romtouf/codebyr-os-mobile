@@ -37,8 +37,8 @@ Rectangle {
         visible: galerie.modeVeille === "BIG_CLOCK"
         wallpaperSource: "PROCEDURAL_ART"
         artworkId: galerie.oeuvreCourante.id
-        motionWorld: galerie.settings.motionWorld || "AURORA"
-        motionPerformance: galerie.settings.motionPerformance || "ECO_30FPS"
+        motionWorld: galerie.settings.motionWorld || "NONE"
+        motionPerformance: "STILL_FRAME"
         accentColor: galerie.palette.accent
         brightness: 0.78
         vignette: 0.50

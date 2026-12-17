@@ -67,8 +67,8 @@ DOCK_DEFAUT = [
 REGLAGES_DEFAUT = {
     "language": "fr",
     "scenario": "PURE_DOCK",
-    "motionWorld": "AURORA",
-    "motionPerformance": "ECO_30FPS",
+    "motionWorld": "NONE",
+    "motionPerformance": "STILL_FRAME",
     "themeId": "EDITORIAL_COPPER",
     "customAccentHex": "",
     "wallpaperSource": "PROCEDURAL_ART",
@@ -160,6 +160,8 @@ def charger_reglages(chemin=None):
         except (OSError, ValueError):
             brut = {}
     reglages = _fusionner_dict(REGLAGES_DEFAUT, brut)
+    # Les fonds Luma restent strictement statiques (zéro boucle d'animation CPU).
+    reglages["motionPerformance"] = "STILL_FRAME"
     # Détection initiale de la langue si le fichier n'existe pas encore.
     if not brut:
         lang = (os.environ.get("LANG") or os.environ.get("LC_ALL") or "fr").lower()

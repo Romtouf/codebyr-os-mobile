@@ -13,8 +13,8 @@ Item {
     property var settings: ({
         language: "fr",
         scenario: "PURE_DOCK",
-        motionWorld: "AURORA",
-        motionPerformance: "ECO_30FPS",
+        motionWorld: "NONE",
+        motionPerformance: "STILL_FRAME",
         themeId: "EDITORIAL_COPPER",
         customAccentHex: "",
         wallpaperSource: "PROCEDURAL_ART",
@@ -153,7 +153,7 @@ Item {
     }
 
     Timer {
-        interval: 1000
+        interval: (racine.settings.clock && racine.settings.clock.showSeconds) ? 1000 : 15000
         running: true
         repeat: true
         onTriggered: racine.maintenant = new Date()
@@ -161,19 +161,19 @@ Item {
 
     Timer {
         interval: 15000
-        running: true
+        running: Boolean(racine.settings.showSystemMonitorWidget) || racine.overlayActif === "CONTROL"
         repeat: true
         onTriggered: sourceActions.connectSource("/usr/bin/codebyr-luma --stats")
     }
 
-    // 1. Couche de fond procédural (24 œuvres) + 12 Mondes Animés Luma.
+    // 1. Couche de fond statique (24 œuvres + 12 ambiances Luma, 0 % CPU).
     LumaBackdrop {
         anchors.fill: parent
         wallpaperSource: racine.settings.wallpaperSource || "PROCEDURAL_ART"
         artworkId: racine.settings.artworkId || "COPPER_DUSK"
         localImagePath: racine.settings.localWallpaperPath || ""
-        motionWorld: racine.settings.motionWorld || "AURORA"
-        motionPerformance: racine.settings.motionPerformance || "ECO_30FPS"
+        motionWorld: racine.settings.motionWorld || "NONE"
+        motionPerformance: "STILL_FRAME"
         weatherCondition: (racine.weather && racine.weather.condition) || "SUNNY"
         accentColor: racine.palette.accent
         brightness: racine.settings.wallpaperBrightness !== undefined ? racine.settings.wallpaperBrightness : 0.88

@@ -309,32 +309,17 @@ Rectangle {
                         }
                     }
 
-                    // 4. MOTION WORLDS (12) + Performance
+                    // 4. AMBIANCES STATIQUES (12 surcouches, 0 % CPU)
                     ColumnLayout {
                         visible: studio.activeTab === "WORLDS"
                         Layout.fillWidth: true
                         spacing: 10
 
-                        RowLayout {
+                        Text {
                             Layout.fillWidth: true
-                            spacing: 6
-                            Repeater {
-                                model: [
-                                    { id: "ALWAYS_PLAY", fr: "Fluide", en: "Smooth" },
-                                    { id: "ECO_30FPS", fr: "Éco", en: "Eco" },
-                                    { id: "STILL_FRAME", fr: "Fixe 0%", en: "Still 0%" }
-                                ]
-                                delegate: Rectangle {
-                                    required property var modelData
-                                    readonly property bool sel: (studio.settings.motionPerformance || "ECO_30FPS") === modelData.id
-                                    Layout.fillWidth: true
-                                    Layout.preferredHeight: 34
-                                    radius: 12
-                                    color: sel ? studio.palette.accent : studio.palette.elevated
-                                    Text { anchors.centerIn: parent; text: studio.estFr ? modelData.fr : modelData.en; color: sel ? "#141210" : studio.palette.onSurface; font.pixelSize: 11; font.bold: sel }
-                                    MouseArea { anchors.fill: parent; onClicked: studio.updateSettings({ motionPerformance: modelData.id }) }
-                                }
-                            }
+                            text: Catalog.tr(studio.estFr, "Fonds statiques (sans animation, 0 % CPU)", "Static backdrops (no animation, 0% CPU)")
+                            color: studio.palette.muted
+                            font.pixelSize: 11
                         }
 
                         GridLayout {
@@ -346,7 +331,7 @@ Rectangle {
                                 model: Catalog.MOTION_WORLDS
                                 delegate: Rectangle {
                                     required property var modelData
-                                    readonly property bool sel: (studio.settings.motionWorld || "AURORA") === modelData.id
+                                    readonly property bool sel: (studio.settings.motionWorld || "NONE") === modelData.id
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 42
                                     radius: 12
@@ -354,7 +339,7 @@ Rectangle {
                                     border.width: 1
                                     border.color: sel ? studio.palette.accent : studio.palette.border
                                     Text { anchors.centerIn: parent; text: studio.estFr ? modelData.fr : modelData.en; color: sel ? "#141210" : studio.palette.onSurface; font.pixelSize: 12 }
-                                    MouseArea { anchors.fill: parent; onClicked: studio.updateSettings({ motionWorld: modelData.id }) }
+                                    MouseArea { anchors.fill: parent; onClicked: studio.updateSettings({ motionWorld: modelData.id, motionPerformance: "STILL_FRAME" }) }
                                 }
                             }
                         }
