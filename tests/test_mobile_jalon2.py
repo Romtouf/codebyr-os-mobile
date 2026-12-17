@@ -330,6 +330,10 @@ class ChaineImageQemuEtEmpaquetageShell(unittest.TestCase):
         self.assertNotIn("[Autologin]", sddm)
         self.assertIn("[Theme]", sddm)
         self.assertIn("Current=codebyr-mobile", sddm)
+        with open(os.path.join(SHELL, "systemd", "plasma-kwin_wayland-no-xwayland.conf"), encoding="utf-8") as f:
+            dropin = f.read()
+        self.assertIn("ExecStart=\nExecStart=/usr/bin/kwin_wayland_wrapper", dropin)
+        self.assertNotIn("--xwayland", "\n".join(l for l in dropin.splitlines() if not l.lstrip().startswith("#")))
 
     def test_theme_sddm_qt6_tactile_et_identite_visuelle_sombre(self):
         theme_dir = os.path.join(SHELL, "sddm", "themes", "codebyr-mobile")

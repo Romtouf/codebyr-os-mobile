@@ -168,6 +168,7 @@ mkdir -p \
 	"$SHELL_STAGE/usr/share/sddm/themes" \
 	"$SHELL_STAGE/usr/share/icons/hicolor/scalable/apps" \
 	"$SHELL_STAGE/etc/xdg/autostart" \
+	"$SHELL_STAGE/etc/systemd/user/plasma-kwin_wayland.service.d" \
 	"$SHELL_STAGE/etc/sddm.conf.d" \
 	"$SHELL_STAGE/DEBIAN"
 
@@ -175,6 +176,8 @@ cp "$MOBILE/shell/bin/"* "$SHELL_STAGE/usr/bin/"
 cp "$MOBILE/shell/lib/"*.py "$SHELL_STAGE/usr/share/codebyr/mobile/"
 cp "$MOBILE/shell/qml/"*.qml "$SHELL_STAGE/usr/share/codebyr/mobile/qml/"
 cp "$MOBILE/shell/systemd/codebyr-shell-identite.service" "$SHELL_STAGE/usr/lib/systemd/user/"
+cp "$MOBILE/shell/systemd/plasma-kwin_wayland-no-xwayland.conf" \
+	"$SHELL_STAGE/etc/systemd/user/plasma-kwin_wayland.service.d/10-codebyr-no-xwayland.conf"
 cp "$MOBILE/shell/systemd/codebyr-invite-nettoyage.service" "$SHELL_STAGE/usr/lib/systemd/system/"
 cp -a "$MOBILE/shell/kwin/codebyr-mobile-espaces" "$SHELL_STAGE/usr/share/kwin/scripts/"
 cp -a "$MOBILE/shell/plasma/plasmoids/org.codebyr.mobile.bandeau" "$SHELL_STAGE/usr/share/plasma/plasmoids/"
