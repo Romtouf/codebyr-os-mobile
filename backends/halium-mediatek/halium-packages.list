@@ -1,11 +1,23 @@
-# Paquets de la couche Halium / libhybris (dépôt Droidian / Halium arm64).
-# Installés uniquement quand build-rootfs.sh reçoit --halium-repo <URL>.
+# Paquets de la couche Halium / libhybris vérifiés sur Debian trixie arm64
+# (dépôt Droidian production trixie, signé GPG par droidian-archive-keyring.asc).
+# Note sécurité : ne PAS installer droidian-quirks-hybris-gl (qui désactive
+# le bac à sable WebKit dans /etc/profile.d).
+droidian-archive-keyring
 lxc-android
 libhybris
+libhybris-common1
 libhybris-utils
-libegl-hybris
-libgles2-hybris
+drihybris
+libqt6gui6-gles
+phoc
 libgbinder
-ofono-ril-binder-plugin
+libgbinder-tools
+ofono
+ofono-binder-plugin
+ofono-configs-binder-dual-sim
+ofono2mm
 bluebinder
-pulseaudio-module-droid
+hybris-usb
+udev-config-hybris
+pulseaudio-modules-droid-modern
+pulseaudio-config-droid

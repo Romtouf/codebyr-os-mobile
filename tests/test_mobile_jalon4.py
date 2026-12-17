@@ -269,7 +269,18 @@ class TestBackendHaliumMediatekEtBegonia(unittest.TestCase):
         self.assertNotIn("--xwayland", sess)
         self.assertIn("kwin_wayland", sess)
         self.assertIn("--socket wayland-0", sess)
+        self.assertIn("phoc-hwcomposer.ini", sess)
         self.assertIn("exit 1", sess)
+        phoc_ini = (RACINE / "backends" / "halium-mediatek" / "phoc-hwcomposer.ini").read_text(encoding="utf-8")
+        self.assertIn("xwayland = false", phoc_ini)
+        pref = (RACINE / "backends" / "halium-mediatek" / "apt-halium.pref").read_text(encoding="utf-8")
+        self.assertIn("Pin: release o=Droidian", pref)
+        self.assertIn("Pin-Priority: 100", pref)
+        hal_pkgs = (RACINE / "backends" / "halium-mediatek" / "halium-packages.list").read_text(encoding="utf-8")
+        for requis in ("lxc-android", "libhybris", "libqt6gui6-gles", "phoc", "ofono-binder-plugin", "ofono2mm", "bluebinder"):
+            self.assertIn(requis, hal_pkgs)
+        self.assertNotIn("droidian-quirks-hybris-gl", "\n".join(l for l in hal_pkgs.splitlines() if not l.lstrip().startswith("#")))
+        self.assertTrue((RACINE / "backends" / "halium-mediatek" / "droidian-archive-keyring.asc").is_file())
 
     def test_profil_begonia_et_fragment_defconfig_complets(self):
         begonia = RACINE / "devices" / "begonia"

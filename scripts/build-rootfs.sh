@@ -21,8 +21,9 @@ OUT=""
 MIRROR="${DEBIAN_MIRROR:-https://deb.debian.org/debian}"
 SNAPSHOT="${DEBIAN_SNAPSHOT:-}"
 SUITE="trixie"
-HALIUM_REPO="${CODEBYR_HALIUM_REPO:-}"
+HALIUM_REPO="${CODEBYR_HALIUM_REPO:-https://production.repo.droidian.org/}"
 HALIUM_SUITE="${CODEBYR_HALIUM_SUITE:-trixie}"
+HALIUM_SANS_REPO=0
 
 while [ $# -gt 0 ]; do
 	case "$1" in
@@ -31,7 +32,8 @@ while [ $# -gt 0 ]; do
 		--out) OUT="$2"; shift 2 ;;
 		--mirror) MIRROR="$2"; shift 2 ;;
 		--snapshot) SNAPSHOT="$2"; shift 2 ;;
-		--halium-repo) HALIUM_REPO="$2"; shift 2 ;;
+		--halium-repo) HALIUM_REPO="$2"; HALIUM_SANS_REPO=0; shift 2 ;;
+		--sans-halium-repo) HALIUM_REPO=""; HALIUM_SANS_REPO=1; shift ;;
 		--halium-suite) HALIUM_SUITE="$2"; shift 2 ;;
 		-h|--help)
 			sed -n '2,13p' "$0"
@@ -94,11 +96,12 @@ LISTES_PAQUETS=(
 	"$BACKEND_DIR/packages.list"
 	"$DEVICE_DIR/packages.list"
 )
-if [ "$BACKEND_TYPE" = "halium" ] && [ -n "$HALIUM_REPO" ] && [ -f "$BACKEND_DIR/halium-packages.list" ]; then
-	LISTES_PAQUETS+=("$BACKEND_DIR/halium-packages.list")
-elif [ "$BACKEND_TYPE" = "halium" ] && [ -z "$HALIUM_REPO" ]; then
-	echo "NOTE : --halium-repo non fourni ; assemblage d'un rootfs Debian $SUITE arm64 pur"
-	echo "       (prêt pour la validation chroot non destructive via tester-chroot-trixie.sh)."
+HALIUM_PKGS=""
+if [ "$BACKEND_TYPE" = "halium" ] && [ "$HALIUM_SANS_REPO" = "0" ] && [ -n "$HALIUM_REPO" ] && [ -f "$BACKEND_DIR/halium-packages.list" ]; then
+	HALIUM_PKGS="$(sed -e 's/#.*$//' -e 's/^[ \t]*//' -e 's/[ \t]*$//' "$BACKEND_DIR/halium-packages.list" | awk 'NF > 0' | tr '\n' ' ')"
+	echo "==> Couche Halium/libhybris activée : $HALIUM_REPO ($HALIUM_SUITE, vérifiée GPG)"
+elif [ "$BACKEND_TYPE" = "halium" ]; then
+	echo "NOTE : --sans-halium-repo actif ; assemblage d'un rootfs Debian $SUITE arm64 pur."
 fi
 
 PAQUETS="$(lire_paquets "${LISTES_PAQUETS[@]}")"
@@ -120,7 +123,8 @@ trap 'rm -rf "$WORK"' EXIT
 
 # Hook de personnalisation exécuté dans le chroot arm64 par mmdebstrap.
 {
-	printf '#!/bin/sh\nset -eu\nBACKEND_TYPE=%s\nDEVICE=%s\n' "'$BACKEND_TYPE'" "'$DEVICE'"
+	printf '#!/bin/sh\nset -eu\nBACKEND_TYPE=%s\nDEVICE=%s\nHALIUM_REPO=%s\nHALIUM_SUITE=%s\nHALIUM_PKGS=%s\n' \
+		"'$BACKEND_TYPE'" "'$DEVICE'" "'$HALIUM_REPO'" "'$HALIUM_SUITE'" "'$HALIUM_PKGS'"
 	cat <<'HOOK'
 ROOT="$1"
 
@@ -149,6 +153,20 @@ EOF
 # 4. Installation des paquets Codebyr Mobile (.deb arm64).
 chroot "$ROOT" /bin/sh -c 'dpkg --force-depends -i /tmp/codebyr-debs/codebyr-backend-*.deb /tmp/codebyr-debs/codebyr-mobile-core_*.deb /tmp/codebyr-debs/codebyr-mobile-shell_*.deb'
 rm -rf "$ROOT/tmp/codebyr-debs"
+
+# 4b. Superposition Halium / libhybris vérifiée GPG (avec épinglage strict glibc 2.41).
+if [ "$BACKEND_TYPE" = "halium" ] && [ -n "$HALIUM_REPO" ] && [ -n "$HALIUM_PKGS" ]; then
+	mkdir -p "$ROOT/etc/apt/sources.list.d"
+	if [ -f "$ROOT/usr/share/keyrings/codebyr-droidian.gpg" ]; then
+		printf 'deb [arch=arm64 signed-by=/usr/share/keyrings/codebyr-droidian.gpg] %s %s main\n' \
+			"$HALIUM_REPO" "$HALIUM_SUITE" > "$ROOT/etc/apt/sources.list.d/codebyr-halium.list"
+		chroot "$ROOT" /bin/sh -c "DEBIAN_FRONTEND=noninteractive apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends --allow-downgrades $HALIUM_PKGS"
+		chroot "$ROOT" /bin/sh -c 'for svc in lxc@android.service ofono.service ofono2mm.service bluebinder.service hybris-usb.service; do systemctl enable "$svc" >/dev/null 2>&1 || true; done'
+	else
+		echo "ERREUR : trousseau GPG /usr/share/keyrings/codebyr-droidian.gpg absent." >&2
+		exit 1
+	fi
+fi
 
 # 5. Pare-feu nftables Codebyr par défaut.
 if [ -f "$ROOT/usr/share/codebyr/nftables.conf" ]; then
@@ -264,9 +282,6 @@ cp "$REPO/scripts/audit-materiel.sh" "$WORK/codebyr-audit-materiel"
 ROOTFS_TAR="$OUT/codebyr-mobile-${DEVICE}-${VERSION}-arm64-rootfs.tar"
 
 APT_SOURCES=("deb $MIRROR $SUITE main non-free-firmware")
-if [ "$BACKEND_TYPE" = "halium" ] && [ -n "$HALIUM_REPO" ]; then
-	APT_SOURCES+=("deb $HALIUM_REPO $HALIUM_SUITE main")
-fi
 
 echo "==> Assemblage mmdebstrap ($SUITE arm64, appareil=$DEVICE, backend=$BACKEND/$BACKEND_TYPE)"
 mmdebstrap \

@@ -296,6 +296,22 @@ construire_backend() {
 		mkdir -p "$stage/usr/lib/codebyr"
 		sed 's/\r$//' "$dossier/session-halium-wayland.sh" > "$stage/usr/lib/codebyr/session-halium-wayland"
 	fi
+	if [ -f "$dossier/phoc-hwcomposer.ini" ]; then
+		sed 's/\r$//' "$dossier/phoc-hwcomposer.ini" > "$stage/etc/codebyr/phoc-hwcomposer.ini"
+	fi
+	if [ -f "$dossier/apt-halium.pref" ]; then
+		mkdir -p "$stage/etc/apt/preferences.d"
+		sed 's/\r$//' "$dossier/apt-halium.pref" > "$stage/etc/apt/preferences.d/90-codebyr-halium.pref"
+	fi
+	if [ -f "$dossier/droidian-archive-keyring.asc" ]; then
+		mkdir -p "$stage/usr/share/keyrings"
+		if command -v gpg >/dev/null 2>&1; then
+			gpg --batch --yes --dearmor -o "$stage/usr/share/keyrings/codebyr-droidian.gpg" \
+				< "$dossier/droidian-archive-keyring.asc"
+		else
+			cp "$dossier/droidian-archive-keyring.asc" "$stage/usr/share/keyrings/codebyr-droidian.asc"
+		fi
+	fi
 	find "$stage" -type d -exec chmod 755 {} +
 	find "$stage" -type f -exec chmod 644 {} +
 	if [ -f "$stage/usr/lib/codebyr/session-halium-wayland" ]; then

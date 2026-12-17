@@ -27,7 +27,13 @@ fi
 if [ -e /usr/lib/aarch64-linux-gnu/qt6/plugins/org.kde.kwin.waylandbackends/KWinWaylandHwcomposerBackend.so ] \
 		|| [ -e /usr/lib/aarch64-linux-gnu/qt5/plugins/org.kde.kwin.waylandbackends/KWinWaylandHwcomposerBackend.so ]; then
 	exec /usr/bin/dbus-run-session -- \
-		/usr/bin/kwin_wayland --hwcomposer --socket wayland-0 --exit-with-session=/usr/bin/startplasma-mobile
+		/usr/bin/kwin_wayland --hwcomposer --socket wayland-0 --exit-with-session=/usr/bin/codebyr-mobile-session
+fi
+
+if [ -x /usr/bin/phoc ] && [ -f /etc/codebyr/phoc-hwcomposer.ini ]; then
+	export WLR_BACKENDS=hwcomposer
+	exec /usr/bin/phoc -C /etc/codebyr/phoc-hwcomposer.ini -E \
+		"/usr/bin/dbus-run-session -- /usr/bin/kwin_wayland --socket wayland-0 --exit-with-session=/usr/bin/codebyr-mobile-session"
 fi
 
 printf 'codebyr : aucun backend Wayland hwcomposer détecté sur cet appareil Halium Snapdragon.\n' >&2

@@ -1,0 +1,18 @@
+# Codebyr OS Mobile — épinglage APT strict pour la couche Halium / libhybris.
+# Aucun paquet Debian trixie ordinaire n'est écrasé par Droidian (priorité 100) ;
+# seules les briques Halium compatibles glibc 2.41 (trixie) sont épinglées.
+Package: *
+Pin: release o=Droidian
+Pin-Priority: 100
+
+Package: libhybris libhybris-common1 libhybris-utils libandroid-properties1 libhardware2 libmedia1
+Pin: version 0.0.5.53-1+droidian0+z6*
+Pin-Priority: 1001
+
+Package: ofono
+Pin: version 1.29+git11*
+Pin-Priority: 1001
+
+Package: phoc
+Pin: release o=Droidian
+Pin-Priority: 1001
