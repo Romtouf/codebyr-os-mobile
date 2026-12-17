@@ -22,11 +22,17 @@ libnotify-bin
 python3
 python3-gi
 
-# Réseau et audio génériques
+# Réseau, Bluetooth, énergie et audio génériques
 network-manager
+upower
+power-profiles-daemon
+bluez
+bluedevil
 pipewire
 pipewire-pulse
 wireplumber
+libspa-0.2-bluetooth
+xdg-user-dirs
 
 # Shell mobile façon Android (Plasma Mobile 6 + KWin Wayland + Maliit AZERTY)
 plasma-mobile
@@ -34,6 +40,8 @@ plasma-mobile-tweaks
 kwin-wayland
 sddm
 maliit-keyboard
+hunspell-fr
+hunspell-en-us
 breeze
 breeze-icon-theme
 fonts-inter
@@ -50,10 +58,20 @@ xdg-desktop-portal
 xdg-desktop-portal-kde
 wl-clipboard
 
-# Applications natives tactiles des Espaces
+# Boutique d'applications (Discover + Flatpak / Flathub arm64)
+plasma-discover
+plasma-discover-backend-flatpak
+packagekit
+appstream
+apt-config-icons
+flatpak
+flatpak-xdg-utils
+
+# Applications natives tactiles des Espaces et du quotidien smartphone
 firefox-esr
 firefox-esr-mobile-config
 keepassxc-minimal
+keysmith
 dolphin
 qmlkonsole
 kwrite
@@ -63,4 +81,10 @@ okular
 ark
 plasma-dialer
 spacebar
-flatpak
+plasma-phonebook
+kclock
+calindori
+kweather
+krecorder
+elisa
+gnome-snapshot

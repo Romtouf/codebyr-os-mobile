@@ -224,8 +224,8 @@ fi
 # 9. Durcissement du poste (règle PAM SDDM pour l'invité, dossiers 0700).
 chroot "$ROOT" sh /usr/bin/codebyr-durcir-poste || true
 
-# 10. Activation des services système (y compris modem/QRTR si présents) et du service UID.
-for svc in codebyr-uid.socket codebyr-invite-nettoyage.service apparmor.service nftables.service NetworkManager.service ModemManager.service rmtfs.service tqftpserv.service pd-mapper.service qrtr-ns.service sddm.service; do
+# 10. Activation des services système (y compris modem/QRTR, Bluetooth, énergie) et du service UID.
+for svc in codebyr-uid.socket codebyr-invite-nettoyage.service apparmor.service nftables.service NetworkManager.service bluetooth.service upower.service power-profiles-daemon.service ModemManager.service rmtfs.service tqftpserv.service pd-mapper.service qrtr-ns.service sddm.service; do
 	chroot "$ROOT" systemctl enable "$svc" >/dev/null 2>&1 || true
 done
 mkdir -p "$ROOT/etc/systemd/user/graphical-session.target.wants"

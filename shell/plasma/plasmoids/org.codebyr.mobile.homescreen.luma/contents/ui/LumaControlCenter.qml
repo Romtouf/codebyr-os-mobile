@@ -161,7 +161,9 @@ Rectangle {
                                 { fr: "Multitâche coloré", en: "Colored Recents", cmd: "/usr/bin/codebyr-mobile-multitache", col: "#4E8FEF" },
                                 { fr: "Mode invité", en: "Guest Mode", cmd: "/usr/bin/codebyr-mobile-invite --basculer", col: "#BF7600" },
                                 { fr: "Configuration Codebyr", en: "Codebyr Settings", cmd: "/usr/bin/codebyr-mobile-config", col: "#2FA36B" },
-                                { fr: "Assistant sécurité", en: "Security Assistant", cmd: "/usr/bin/codebyr-mobile-assistant", col: "#8F6CF0" }
+                                { fr: "Assistant sécurité", en: "Security Assistant", cmd: "/usr/bin/codebyr-mobile-assistant", col: "#8F6CF0" },
+                                { fr: "Paramètres système", en: "System Settings", cmd: "/usr/bin/plasma-settings", col: "#64B5F6" },
+                                { fr: "Boutique Discover", en: "Discover Store", cmd: "/usr/bin/plasma-discover", col: "#2DD4BF" }
                             ]
                             delegate: Rectangle {
                                 required property var modelData

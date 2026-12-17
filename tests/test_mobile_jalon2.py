@@ -297,8 +297,14 @@ class ChaineImageQemuEtEmpaquetageShell(unittest.TestCase):
                        "qt6-svg-plugins", "qml6-module-qtquick-controls",
                        "qml6-module-qtquick-layouts",
                        "firefox-esr-mobile-config", "keepassxc-minimal",
-                       "bubblewrap", "libseccomp2", "apparmor", "nftables"):
+                       "plasma-discover", "plasma-discover-backend-flatpak",
+                       "upower", "bluez", "bluedevil", "libspa-0.2-bluetooth",
+                       "kclock", "plasma-phonebook", "calindori", "kweather",
+                       "krecorder", "elisa", "gnome-snapshot", "keysmith",
+                       "hunspell-fr", "bubblewrap", "libseccomp2", "apparmor", "nftables"):
             self.assertIn(requis, contenu, requis)
+        with open(os.path.join(RACINE, "packaging", "codebyr-mobile-core.postinst"), encoding="utf-8") as f:
+            self.assertIn("flathub.flatpakrepo", f.read())
 
     def test_scripts_build_reproductibles_et_sans_chemin_tmp_fixe(self):
         with open(os.path.join(RACINE, "scripts", "build-rootfs.sh"), encoding="utf-8") as f:

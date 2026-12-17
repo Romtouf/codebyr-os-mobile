@@ -51,6 +51,12 @@ case "$1" in
 			/usr/bin/systemctl enable --now codebyr-uid.socket 2>/dev/null || true
 		fi
 
+		if [ -f /etc/flatpak/remotes.d/flathub.flatpakrepo ] \
+				&& command -v flatpak >/dev/null 2>&1; then
+			flatpak remote-add --if-not-exists --system flathub \
+				/etc/flatpak/remotes.d/flathub.flatpakrepo 2>/dev/null || true
+		fi
+
 		if [ -f /usr/bin/codebyr-durcir-poste ]; then
 			sh /usr/bin/codebyr-durcir-poste || true
 		fi
