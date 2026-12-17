@@ -38,6 +38,7 @@ jobs:
             devices/oneplus-enchilada/build-bootimg.sh \
             devices/oneplus-fajita/build-bootimg.sh
           sh -n scripts/audit-materiel.sh \
+            shell/bin/codebyr-mobile-session \
             backends/halium-mediatek/session-halium-wayland.sh \
             backends/halium-snapdragon/session-halium-wayland.sh \
             devices/begonia/tester-chroot-trixie.sh
@@ -52,6 +53,7 @@ jobs:
             scripts/run-qemu.sh \
             scripts/verifier-qemu.sh \
             scripts/audit-materiel.sh \
+            shell/bin/codebyr-mobile-session \
             backends/halium-mediatek/session-halium-wayland.sh \
             backends/halium-snapdragon/session-halium-wayland.sh \
             devices/begonia/tester-chroot-trixie.sh \

@@ -66,10 +66,14 @@ fi
 
 etape "4. Premier Espace isolé (Banque) et identification par UID noyau"
 if [ "$(id -u)" -ge 1000 ]; then
-	codebyr-space launch banque -- /bin/sh -c 'sleep 4' &
+	codebyr-space launch banque -- /bin/sh -c 'sleep 20' &
 	PID_LANCEUR=$!
-	sleep 1
-	PID_BANQUE="$(pgrep -u "cbyr-$(id -u)-banque" sleep 2>/dev/null | head -n1 || true)"
+	PID_BANQUE=""
+	for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+		PID_BANQUE="$(pgrep -u "cbyr-$(id -u)-banque" sleep 2>/dev/null | head -n1 || true)"
+		[ -n "$PID_BANQUE" ] && break
+		sleep 1
+	done
 	if [ -n "$PID_BANQUE" ]; then
 		IDENTITE="$(codebyr-shell-identite --pid "$PID_BANQUE")"
 		printf '  Identité résolue : %s\n' "$IDENTITE"
@@ -82,6 +86,7 @@ if [ "$(id -u)" -ge 1000 ]; then
 	else
 		ko "Processus sous compte cbyr-$(id -u)-banque introuvable"
 	fi
+	kill "$PID_LANCEUR" 2>/dev/null || true
 	wait "$PID_LANCEUR" 2>/dev/null || true
 else
 	printf '  [INFO]  Relancez sous le compte utilisateur « mobile » pour le test Espace Banque.\n'

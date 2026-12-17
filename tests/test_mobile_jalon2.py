@@ -312,6 +312,18 @@ class ChaineImageQemuEtEmpaquetageShell(unittest.TestCase):
         self.assertIn("codebyr-mobile-espaces", deb_script)
         self.assertIn("org.codebyr.mobile.bandeau", deb_script)
 
+    def test_session_wayland_pure_sans_xwayland_ni_autologin_global(self):
+        with open(os.path.join(SHELL, "bin", "codebyr-mobile-session"), encoding="utf-8") as f:
+            sess = f.read()
+        self.assertNotIn("--xwayland", "\n".join(l for l in sess.splitlines() if not l.lstrip().startswith("#")))
+        self.assertIn("startplasma-wayland --inputmethod maliit-keyboard", sess)
+        with open(os.path.join(SHELL, "wayland-sessions", "codebyr-mobile.desktop"), encoding="utf-8") as f:
+            desktop = f.read()
+        self.assertIn("/usr/bin/codebyr-mobile-session", desktop)
+        with open(os.path.join(SHELL, "etc", "sddm.conf.d", "10-codebyr-mobile.conf"), encoding="utf-8") as f:
+            sddm = f.read()
+        self.assertNotIn("[Autologin]", sddm)
+
     def test_tous_les_fichiers_mobile_sont_lf_et_sans_date(self):
         date = re.compile(r"\b\d{2}/\d{2}/20\d{2}\b")
         for sous_racine in ("shell", "backends", "devices", "scripts"):

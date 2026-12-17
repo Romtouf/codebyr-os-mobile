@@ -120,7 +120,7 @@ trap 'rm -rf "$WORK"' EXIT
 
 # Hook de personnalisation exécuté dans le chroot arm64 par mmdebstrap.
 {
-	printf '#!/bin/sh\nset -eu\nBACKEND_TYPE=%s\n' "'$BACKEND_TYPE'"
+	printf '#!/bin/sh\nset -eu\nBACKEND_TYPE=%s\nDEVICE=%s\n' "'$BACKEND_TYPE'" "'$DEVICE'"
 	cat <<'HOOK'
 ROOT="$1"
 
@@ -209,6 +209,16 @@ EOF
 Session=codebyr-halium-mobile.desktop
 EOF
 	fi
+fi
+
+# 8c. Autologin du compte « mobile » uniquement sur la cible de test QEMU.
+if [ "$DEVICE" = "qemu-arm64" ]; then
+	mkdir -p "$ROOT/etc/sddm.conf.d"
+	cat > "$ROOT/etc/sddm.conf.d/20-codebyr-qemu-autologin.conf" <<'EOF'
+[Autologin]
+User=mobile
+Session=codebyr-mobile.desktop
+EOF
 fi
 
 # 9. Durcissement du poste (règle PAM SDDM pour l'invité, dossiers 0700).

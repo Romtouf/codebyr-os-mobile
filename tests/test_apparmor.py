@@ -226,6 +226,10 @@ class LeServiceDesComptes(unittest.TestCase):
         self.assertIn("signal (send) set=(term, kill) peer=unconfined,",
                       _regles(PROFIL_SERVICE))
 
+    def test_il_peut_lire_son_propre_mountinfo(self):
+        # Lecture de /proc/self/mountinfo pour vérifier les montages liés.
+        self.assertIn("@{PROC}/@{pid}/mountinfo r,", _regles(PROFIL_SERVICE))
+
     def test_livre_et_charge_par_le_paquet(self):
         build = _lire(os.path.join(RACINE, "packaging", "build-mobile-deb.sh"))
         self.assertIn("etc/apparmor.d/codebyr-uid", build)

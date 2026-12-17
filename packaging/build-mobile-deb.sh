@@ -161,6 +161,7 @@ mkdir -p \
 	"$SHELL_STAGE/usr/share/plasma/shells/org.kde.plasma.mobileshell/contents/updates" \
 	"$SHELL_STAGE/usr/share/kio/servicemenus" \
 	"$SHELL_STAGE/usr/share/applications" \
+	"$SHELL_STAGE/usr/share/wayland-sessions" \
 	"$SHELL_STAGE/usr/share/glib-2.0/schemas" \
 	"$SHELL_STAGE/usr/share/backgrounds/codebyr" \
 	"$SHELL_STAGE/usr/share/icons/hicolor/scalable/apps" \
@@ -180,6 +181,7 @@ cp "$MOBILE/shell/plasma/90-codebyr-mobile.js" \
 	"$SHELL_STAGE/usr/share/plasma/shells/org.kde.plasma.mobileshell/contents/updates/"
 cp "$MOBILE/shell/kio/codebyr-mobile-actions.desktop" "$SHELL_STAGE/usr/share/kio/servicemenus/"
 cp "$MOBILE/shell/applications/"*.desktop "$SHELL_STAGE/usr/share/applications/"
+cp "$MOBILE/shell/wayland-sessions/"*.desktop "$SHELL_STAGE/usr/share/wayland-sessions/"
 cp "$MOBILE/shell/glib-schemas/95_codebyr_mobile_keyboard.gschema.override" \
 	"$SHELL_STAGE/usr/share/glib-2.0/schemas/"
 for f in "$MOBILE/shell/etc/xdg/"*; do
