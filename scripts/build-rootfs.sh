@@ -147,10 +147,7 @@ cat > "$ROOT/etc/hosts" <<'EOF'
 EOF
 
 # 4. Installation des paquets Codebyr Mobile (.deb arm64).
-chroot "$ROOT" dpkg --force-depends -i \
-	/tmp/codebyr-debs/codebyr-backend-*.deb \
-	/tmp/codebyr-debs/codebyr-mobile-core_*.deb \
-	/tmp/codebyr-debs/codebyr-mobile-shell_*.deb
+chroot "$ROOT" /bin/sh -c 'dpkg --force-depends -i /tmp/codebyr-debs/codebyr-backend-*.deb /tmp/codebyr-debs/codebyr-mobile-core_*.deb /tmp/codebyr-debs/codebyr-mobile-shell_*.deb'
 rm -rf "$ROOT/tmp/codebyr-debs"
 
 # 5. Pare-feu nftables Codebyr par défaut.
@@ -174,7 +171,12 @@ EOF
 
 # 8. Compte principal « mobile » (dossier privé 0700) et compte « invite » sans mot de passe.
 if ! chroot "$ROOT" id mobile >/dev/null 2>&1; then
-	chroot "$ROOT" useradd -m -u 1000 -s /bin/bash -G sudo,netdev,video,render,audio,input mobile
+	chroot "$ROOT" useradd -m -u 1000 -s /bin/bash mobile
+	for grp in sudo netdev video render audio input; do
+		if chroot "$ROOT" getent group "$grp" >/dev/null 2>&1; then
+			chroot "$ROOT" usermod -aG "$grp" mobile || true
+		fi
+	done
 	printf 'mobile:codebyr\n' | chroot "$ROOT" chpasswd
 	chmod 700 "$ROOT/home/mobile"
 fi
@@ -244,8 +246,10 @@ HOOK
 } > "$WORK/customize.sh"
 chmod 755 "$WORK/customize.sh"
 
-mkdir -p "$WORK/debs"
-cp "$DEB_CORE" "$DEB_SHELL" "$DEB_BACKEND" "$WORK/debs/"
+mkdir -p "$WORK/codebyr-debs"
+cp "$DEB_CORE" "$DEB_SHELL" "$DEB_BACKEND" "$WORK/codebyr-debs/"
+cp "$REPO/scripts/verifier-qemu.sh" "$WORK/codebyr-verifier-qemu"
+cp "$REPO/scripts/audit-materiel.sh" "$WORK/codebyr-audit-materiel"
 
 ROOTFS_TAR="$OUT/codebyr-mobile-${DEVICE}-${VERSION}-arm64-rootfs.tar"
 
@@ -261,15 +265,26 @@ mmdebstrap \
 	--aptopt='APT::Install-Recommends "false"' \
 	--aptopt='Acquire::Languages "none"' \
 	--include="$PAQUETS" \
-	--customize-hook="mkdir -p \"\$1/tmp/codebyr-debs\" && cp \"$WORK/debs/\"*.deb \"\$1/tmp/codebyr-debs/\"" \
-	--customize-hook="cp \"$REPO/scripts/verifier-qemu.sh\" \"\$1/tmp/codebyr-verifier-qemu\"" \
-	--customize-hook="cp \"$REPO/scripts/audit-materiel.sh\" \"\$1/tmp/codebyr-audit-materiel\"" \
-	--customize-hook="$WORK/customize.sh" \
-	--customize-hook="cp -L \"\$1\"/boot/vmlinuz-* \"$OUT/vmlinuz\" 2>/dev/null || true" \
-	--customize-hook="cp -L \"\$1\"/boot/initrd.img-* \"$OUT/initrd.img\" 2>/dev/null || true" \
+	--customize-hook="copy-in \"$WORK/codebyr-debs\" /tmp" \
+	--customize-hook="copy-in \"$WORK/codebyr-verifier-qemu\" \"$WORK/codebyr-audit-materiel\" \"$WORK/customize.sh\" /tmp" \
+	--customize-hook='sh "$1/tmp/customize.sh" "$1" && rm -f "$1/tmp/customize.sh"' \
 	"$SUITE" \
 	"$ROOTFS_TAR" \
 	"${APT_SOURCES[@]}"
+
+# Extraction côté hôte de vmlinuz et initrd.img (compatible mode unshare sans root).
+python3 -B - "$ROOTFS_TAR" "$OUT" <<'PY'
+import pathlib, shutil, sys, tarfile
+
+archive, out = sys.argv[1], pathlib.Path(sys.argv[2])
+with tarfile.open(archive, "r:*") as tf:
+    membres = tf.getmembers()
+    for prefixe, cible in (("boot/vmlinuz-", "vmlinuz"), ("boot/initrd.img-", "initrd.img")):
+        candidats = [m for m in membres if m.name.lstrip("./").startswith(prefixe) and m.isfile()]
+        if candidats:
+            with tf.extractfile(candidats[0]) as src, open(out / cible, "wb") as dst:
+                shutil.copyfileobj(src, dst)
+PY
 
 if [ "$BACKEND_TYPE" = "halium" ]; then
 	echo "NOTE : cible Halium — le noyau et l'initramfs proviennent de la partition boot Halium."

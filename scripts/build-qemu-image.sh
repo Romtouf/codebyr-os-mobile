@@ -32,6 +32,7 @@ ROOTFS_TAR="$(ls "$DIR"/codebyr-mobile-qemu-arm64-*-arm64-rootfs.tar 2>/dev/null
 	echo "ERREUR : archive rootfs introuvable dans $DIR — lancez d'abord build-rootfs.sh." >&2
 	exit 1
 }
+export PATH="$PATH:/usr/sbin:/sbin"
 command -v mke2fs >/dev/null 2>&1 || {
 	echo "ERREUR : mke2fs (paquet e2fsprogs) requis." >&2
 	exit 1
@@ -40,24 +41,28 @@ command -v mke2fs >/dev/null 2>&1 || {
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-echo "==> Extraction du rootfs dans $WORK/root"
-mkdir -p "$WORK/root"
-tar -xf "$ROOTFS_TAR" -C "$WORK/root"
-
-# Extraire noyau et initrd si absents de $DIR.
-if [ ! -f "$DIR/vmlinuz" ]; then
-	cp -L "$WORK/root"/boot/vmlinuz-* "$DIR/vmlinuz" 2>/dev/null || true
-fi
-if [ ! -f "$DIR/initrd.img" ]; then
-	cp -L "$WORK/root"/boot/initrd.img-* "$DIR/initrd.img" 2>/dev/null || true
-fi
-
 IMG="$DIR/codebyr-mobile-qemu-arm64.ext4"
 rm -f "$IMG"
 truncate -s "${SIZE_GB}G" "$IMG"
 
-echo "==> Création de l'image ext4 (${SIZE_GB} Go, label codebyr-root)"
-mke2fs -q -t ext4 -L codebyr-root -d "$WORK/root" "$IMG"
+echo "==> Extraction du rootfs et création de l'image ext4 (${SIZE_GB} Go, label codebyr-root)"
+mkdir -p "$WORK/root"
+CREER_IMG='
+set -euo pipefail
+tar --numeric-owner -xpf "$1" -C "$2"
+if [ ! -f "$4/vmlinuz" ]; then
+	cp -L "$2"/boot/vmlinuz-* "$4/vmlinuz" 2>/dev/null || true
+fi
+if [ ! -f "$4/initrd.img" ]; then
+	cp -L "$2"/boot/initrd.img-* "$4/initrd.img" 2>/dev/null || true
+fi
+mke2fs -q -t ext4 -L codebyr-root -d "$2" "$3"
+'
+if [ "$(id -u)" -ne 0 ] && command -v fakeroot >/dev/null 2>&1; then
+	fakeroot -- bash -c "$CREER_IMG" _ "$ROOTFS_TAR" "$WORK/root" "$IMG" "$DIR"
+else
+	bash -c "$CREER_IMG" _ "$ROOTFS_TAR" "$WORK/root" "$IMG" "$DIR"
+fi
 
 (
 	cd "$DIR"

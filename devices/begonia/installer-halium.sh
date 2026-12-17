@@ -41,6 +41,7 @@ ROOTFS_TAR="$(ls "$DIR"/codebyr-mobile-begonia-*-arm64-rootfs.tar 2>/dev/null | 
 	echo "         Construisez-la d'abord : ./scripts/build-rootfs.sh --device begonia" >&2
 	exit 1
 }
+export PATH="$PATH:/usr/sbin:/sbin"
 command -v mke2fs >/dev/null 2>&1 || {
 	echo "ERREUR : mke2fs (e2fsprogs) requis." >&2
 	exit 1
@@ -49,18 +50,22 @@ command -v mke2fs >/dev/null 2>&1 || {
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-echo "==> Extraction de l'archive rootfs begonia"
-mkdir -p "$WORK/root"
-tar -xf "$ROOTFS_TAR" -C "$WORK/root"
-
-# Points de montage attendus par halium-boot (vendor, android, userdata).
-mkdir -p "$WORK/root/android" "$WORK/root/vendor" "$WORK/root/userdata" "$WORK/root/var/lib/lxc/android"
-
 IMG="$DIR/rootfs.img"
 rm -f "$IMG"
 truncate -s "${SIZE_GB}G" "$IMG"
-echo "==> Création de $IMG (${SIZE_GB} Go ext4, label rootfs pour halium-boot)"
-mke2fs -q -t ext4 -L rootfs -d "$WORK/root" "$IMG"
+echo "==> Extraction et création de $IMG (${SIZE_GB} Go ext4, label rootfs pour halium-boot)"
+mkdir -p "$WORK/root"
+CREER_HALIUM='
+set -euo pipefail
+tar --numeric-owner -xpf "$1" -C "$2"
+mkdir -p "$2/android" "$2/vendor" "$2/userdata" "$2/var/lib/lxc/android"
+mke2fs -q -t ext4 -L rootfs -d "$2" "$3"
+'
+if [ "$(id -u)" -ne 0 ] && command -v fakeroot >/dev/null 2>&1; then
+	fakeroot -- bash -c "$CREER_HALIUM" _ "$ROOTFS_TAR" "$WORK/root" "$IMG"
+else
+	bash -c "$CREER_HALIUM" _ "$ROOTFS_TAR" "$WORK/root" "$IMG"
+fi
 
 SHA_LOCAL="$(sha256sum "$IMG" | cut -d' ' -f1)"
 printf '%s  rootfs.img\n' "$SHA_LOCAL" > "$DIR/rootfs.img.sha256"
