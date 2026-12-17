@@ -39,6 +39,7 @@ breeze-icon-theme
 fonts-inter
 qt6-wayland
 qt6-svg-plugins
+qml-qt6
 qtwayland5
 qt6-declarative-dev-tools
 qml6-module-qtquick-controls

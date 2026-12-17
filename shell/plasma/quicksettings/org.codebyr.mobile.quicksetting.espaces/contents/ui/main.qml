@@ -1,7 +1,7 @@
-import org.kde.plasma.quicksetting 1.0 as QuickSetting
+import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
 import org.kde.plasma.plasma5support as Plasma5Support
 
-QuickSetting.QuickSetting {
+QS.QuickSetting {
     id: racine
     text: "Espaces"
     status: "Sceau"
@@ -16,6 +16,6 @@ QuickSetting.QuickSetting {
     }
 
     function toggle() {
-        exec.connectSource("/usr/bin/codebyr-mobile-sceau");
+        exec.connectSource("sh -c 'setsid -f /usr/bin/codebyr-mobile-sceau >/dev/null 2>&1 || (/usr/bin/codebyr-mobile-sceau >/dev/null 2>&1 &)'");
     }
 }

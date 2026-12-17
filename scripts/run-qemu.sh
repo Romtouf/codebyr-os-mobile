@@ -5,7 +5,7 @@
 # audio virtio/HDA, réseau natif, KVM automatique sur hôte arm64 ou TCG sur x86_64.
 #
 # Usage :
-#   ./scripts/run-qemu.sh [--dir build/qemu-arm64] [--headless] [--ram 4096]
+#   ./scripts/run-qemu.sh [--dir build/qemu-arm64] [--headless] [--ram 8192]
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"

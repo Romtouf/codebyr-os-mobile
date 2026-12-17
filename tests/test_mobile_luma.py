@@ -120,6 +120,12 @@ class MoteurLinuxLuma(unittest.TestCase):
             self.assertFalse(meteo["enabled"])
 
     def test_cli_codebyr_luma_etat_et_reglages(self):
+        with open(LUMA_CLI, encoding="utf-8") as f:
+            code_cli = f.read()
+        self.assertIn('"/usr/share/codebyr"', code_cli, "codebyr-luma doit trouver registre.py")
+        self.assertIn("--creer-espace", code_cli)
+        self.assertIn("--fermer-espace", code_cli)
+
         env = dict(os.environ, CODEBYR_LIB=LIB, CODEBYR_MOBILE_LIB=SHELL_LIB)
         r = subprocess.run(
             [sys.executable, "-B", LUMA_CLI, "--reglages"],
@@ -201,6 +207,7 @@ console.log(JSON.stringify({
             "main.qml", "LumaLauncherRoot.qml", "LumaStandalone.qml",
             "LumaHomeView.qml", "LumaBackdrop.qml", "LumaClock.qml",
             "LumaIcon.qml", "LumaIconCard.qml", "LumaAppDrawer.qml",
+            "LumaSpacesOverlay.qml",
             "LumaControlCenter.qml", "LumaStudioDrawer.qml", "LumaGalleryOverlay.qml",
         ]
         for nom in requis:
@@ -214,6 +221,25 @@ console.log(JSON.stringify({
             self.assertEqual(propre.count("{"), propre.count("}"), nom)
             self.assertEqual(propre.count("("), propre.count(")"), nom)
             self.assertEqual(propre.count("["), propre.count("]"), nom)
+
+    def test_qml_qt6_quicksettings_plasma63_et_ram_qemu_8192(self):
+        with open(os.path.join(RACINE, "core", "packages.list"), encoding="utf-8") as f:
+            self.assertIn("qml-qt6", f.read().splitlines())
+        with open(os.path.join(SHELL, "etc", "xdg", "plasmamobilerc"), encoding="utf-8") as f:
+            pm = f.read()
+        self.assertIn("wizardFinished=true", pm)
+        self.assertIn("wizardRun=true", pm)
+        with open(os.path.join(RACINE, "devices", "qemu-arm64", "device.json"), encoding="utf-8") as f:
+            dev = json.load(f)
+        self.assertEqual(dev["materiel"]["ram_mo"], 8192)
+        for tuile in ("espaces", "jetable", "micro", "invite"):
+            p = os.path.join(SHELL, "plasma", "quicksettings",
+                             f"org.codebyr.mobile.quicksetting.{tuile}",
+                             "contents", "ui", "main.qml")
+            with open(p, encoding="utf-8") as f:
+                code = f.read()
+            self.assertIn("org.kde.plasma.private.mobileshell.quicksettingsplugin", code, tuile)
+            self.assertNotIn("org.kde.plasma.quicksetting 1.0", code, tuile)
 
 
 if __name__ == "__main__":

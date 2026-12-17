@@ -1,7 +1,7 @@
-import org.kde.plasma.quicksetting 1.0 as QuickSetting
+import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
 import org.kde.plasma.plasma5support as Plasma5Support
 
-QuickSetting.QuickSetting {
+QS.QuickSetting {
     id: racine
     text: "Jetable"
     status: "Éphémère"

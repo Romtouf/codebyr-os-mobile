@@ -11,7 +11,7 @@ import sys
 for chemin in (
     os.environ.get("CODEBYR_LIB", ""),
     os.environ.get("CODEBYR_MOBILE_LIB", ""),
-    "/usr/lib/codebyr",
+    "/usr/share/codebyr",
     "/usr/share/codebyr/mobile",
     os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib"),
 ):
@@ -21,8 +21,15 @@ for chemin in (
 import luma_mobile  # noqa: E402
 
 
+def _trouver_qml():
+    for cand in (shutil.which("qml6"), shutil.which("qml"), "/usr/lib/qt6/bin/qml"):
+        if cand and os.path.isfile(cand):
+            return cand
+    return None
+
+
 def _lancer_preview_qml():
-    qml_bin = shutil.which("qml6") or shutil.which("qml")
+    qml_bin = _trouver_qml()
     racine_qml = "/usr/share/plasma/plasmoids/org.codebyr.mobile.homescreen.luma/contents/ui/LumaStandalone.qml"
     if not os.path.isfile(racine_qml):
         racine_qml = os.path.join(
@@ -48,6 +55,8 @@ def main(argv=None):
     parser.add_argument("--reinitialiser", action="store_true", help="Restaure les réglages Luma par défaut")
     parser.add_argument("--lancer-app", metavar="DESKTOP_ID", help="Lance une application .desktop")
     parser.add_argument("--lancer-espace", metavar="ESPACE_ID", help="Ouvre un Espace Codebyr isolé")
+    parser.add_argument("--fermer-espace", metavar="ESPACE_ID", help="Ferme un Espace Codebyr ouvert")
+    parser.add_argument("--creer-espace", nargs=2, metavar=("NOM", "COULEUR"), help="Crée un Espace personnalisé")
     parser.add_argument("--epingler", metavar="DESKTOP_ID", help="Épingle ou retire une app du dock")
     parser.add_argument("--volume", choices=("plus", "moins", "muet"), help="Ajuste le volume audio")
     parser.add_argument("--meteo", action="store_true", help="Actualise la météo Open-Meteo (si activée)")
@@ -81,6 +90,14 @@ def main(argv=None):
         return 0 if ok else 2
     if args.lancer_espace:
         ok, msg = luma_mobile.lancer_espace(args.lancer_espace)
+        print(json.dumps({"ok": ok, "message": msg}, ensure_ascii=False))
+        return 0 if ok else 2
+    if args.fermer_espace:
+        ok, msg = luma_mobile.fermer_espace(args.fermer_espace)
+        print(json.dumps({"ok": ok, "message": msg}, ensure_ascii=False))
+        return 0 if ok else 2
+    if args.creer_espace:
+        ok, msg = luma_mobile.creer_espace(args.creer_espace[0], args.creer_espace[1])
         print(json.dumps({"ok": ok, "message": msg}, ensure_ascii=False))
         return 0 if ok else 2
     if args.epingler:

@@ -81,6 +81,28 @@ Item {
         sourceActions.connectSource("/usr/bin/codebyr-luma --lancer-espace " + espId);
     }
 
+    function fermerEspace(espId) {
+        if (!/^[a-z][a-z0-9-]{0,19}$/.test(espId || "")) { return; }
+        sourceActions.connectSource("/usr/bin/codebyr-luma --fermer-espace " + espId);
+    }
+
+    function creerEspace(nom, couleur) {
+        var n = (nom || "").replace(new RegExp("'", "g"), "'\\''");
+        if (!n || !/^#[0-9A-Fa-f]{6}$/.test(couleur || "")) { return; }
+        sourceActions.connectSource("/usr/bin/codebyr-luma --creer-espace '" + n + "' '" + couleur + "'");
+    }
+
+    function lancerDesktopId(desktopId) {
+        if (!/^[A-Za-z0-9._-]+\.desktop$/.test(desktopId || "")) { return; }
+        sourceActions.connectSource("/usr/bin/codebyr-luma --lancer-app " + desktopId);
+    }
+
+    function executerDetache(cmd) {
+        if (!cmd) { return; }
+        var propre = cmd.replace(new RegExp("'", "g"), "'\\''");
+        sourceActions.connectSource("sh -c 'setsid -f " + propre + " >/dev/null 2>&1 || (" + propre + " >/dev/null 2>&1 &)'");
+    }
+
     function epinglerApp(app) {
         if (!app || !/^[A-Za-z0-9._-]+\.desktop$/.test(app.id || "")) { return; }
         sourceActions.connectSource("/usr/bin/codebyr-luma --epingler " + app.id);
@@ -114,7 +136,9 @@ Item {
         onNewData: function (src, data) {
             var brut = (data["stdout"] || "").trim();
             disconnectSource(src);
-            if (src.indexOf("--epingler") >= 0 || src.indexOf("--reinitialiser") >= 0) {
+            if (src.indexOf("--epingler") >= 0 || src.indexOf("--reinitialiser") >= 0 ||
+                src.indexOf("--creer-espace") >= 0 || src.indexOf("--fermer-espace") >= 0 ||
+                src.indexOf("--lancer-espace") >= 0) {
                 sourceEtat.connectSource("/usr/bin/codebyr-luma --etat");
             } else if (src.indexOf("--volume") >= 0 || src.indexOf("--stats") >= 0) {
                 try {
@@ -173,8 +197,14 @@ Item {
         onLaunchApp: function (app) { racine.lancerApp(app); }
         onAppContextMenu: function (app) { racine.appMenuContext = app; }
         onLaunchSpace: function (espId) { racine.lancerEspace(espId); }
-        onOpenAppDrawer: racine.overlayActif = "APPS"
-        onOpenSpacesDrawer: sourceActions.connectSource("/usr/bin/codebyr-mobile-sceau")
+        onOpenAppDrawer: {
+            sourceEtat.connectSource("/usr/bin/codebyr-luma --etat");
+            racine.overlayActif = "APPS";
+        }
+        onOpenSpacesDrawer: {
+            sourceEtat.connectSource("/usr/bin/codebyr-luma --etat");
+            racine.overlayActif = "SPACES";
+        }
         onOpenGallery: racine.overlayActif = "GALLERY"
         onOpenControlCenter: {
             sourceActions.connectSource("/usr/bin/codebyr-luma --stats");
@@ -199,6 +229,23 @@ Item {
         onCloseRequested: racine.overlayActif = "NONE"
     }
 
+    // 3b. Tiroir intégré des Espaces Codebyr (0 ms, création + ouverture + fermeture).
+    LumaSpacesOverlay {
+        anchors.fill: parent
+        visible: racine.overlayActif === "SPACES"
+        settings: racine.settings
+        palette: racine.palette
+        spaces: racine.spaces
+        topInset: racine.topInset
+        bottomInset: racine.bottomInset
+        onLaunchSpace: function (espId) { racine.lancerEspace(espId); }
+        onCloseSpace: function (espId) { racine.fermerEspace(espId); }
+        onCreateSpace: function (nom, col) { racine.creerEspace(nom, col); }
+        onLaunchDesktopApp: function (deskId) { racine.lancerDesktopId(deskId); }
+        onRunCommand: function (cmd) { racine.executerDetache(cmd); }
+        onCloseRequested: racine.overlayActif = "NONE"
+    }
+
     // 4. Centre de contrôle Luma + Bouclier Codebyr.
     LumaControlCenter {
         anchors.fill: parent
@@ -210,7 +257,7 @@ Item {
         bottomInset: racine.bottomInset
         onAdjustVolume: function (act) { sourceActions.connectSource("/usr/bin/codebyr-luma --volume " + act); }
         onLaunchSpace: function (espId) { racine.lancerEspace(espId); }
-        onRunCommand: function (cmd) { sourceActions.connectSource(cmd); }
+        onRunCommand: function (cmd) { racine.executerDetache(cmd); }
         onToggleLanguage: {
             var next = racine.estFr ? "en" : "fr";
             racine.appliquerPatch({ language: next });

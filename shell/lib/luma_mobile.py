@@ -44,8 +44,11 @@ DOSSIERS_ICONES = (
     "/usr/share/icons/hicolor/scalable/apps",
     "/usr/share/icons/breeze-dark/apps/48",
     "/usr/share/icons/breeze-dark/apps/32",
+    "/usr/share/icons/breeze-dark/apps/22",
     "/usr/share/icons/breeze/apps/48",
     "/usr/share/icons/breeze/apps/32",
+    "/usr/share/icons/breeze/apps/22",
+    "/usr/share/icons/hicolor/256x256/apps",
     "/usr/share/icons/hicolor/128x128/apps",
     "/usr/share/icons/hicolor/64x64/apps",
     "/usr/share/icons/hicolor/48x48/apps",
@@ -312,9 +315,26 @@ def construire_dock(applications, reglages):
     return dock
 
 
+def _fenetres_espaces_ouvertes():
+    """Lit les Espaces actuellement ouverts depuis le service d'identité hôte."""
+    base = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}" if hasattr(os, "getuid") else ""
+    if not base:
+        return set()
+    chemin = os.path.join(base, "codebyr", "fenetres-ouvertes.json")
+    try:
+        with open(chemin, encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            return {v.get("id") for v in data.values() if isinstance(v, dict) and v.get("id")}
+    except (OSError, ValueError):
+        pass
+    return set()
+
+
 def lister_espaces_luma():
     """Retourne les Espaces Codebyr configurés avec leur couleur validée."""
     resultat = []
+    ouverts = _fenetres_espaces_ouvertes()
     try:
         espaces = registre.espaces()
     except Exception:
@@ -329,6 +349,7 @@ def lister_espaces_luma():
             "mode_reseau": reseau.get("mode", "libre"),
             "audio": cfg.get("audio", True) is not False,
             "gpu": cfg.get("gpu", True) is not False,
+            "ouvert": esp_id in ouverts,
         })
     return resultat
 
@@ -372,6 +393,33 @@ def lancer_espace(espace_id):
         )
         return True, espace_id
     except OSError as exc:
+        return False, str(exc)
+
+
+def fermer_espace(espace_id):
+    """Ferme un Espace Codebyr ouvert via codebyr-space close."""
+    if not espace_id or not re.fullmatch(r"[a-z][a-z0-9-]{0,19}", espace_id):
+        return False, "identifiant d'Espace invalide"
+    binaire = shutil.which("codebyr-space") or "/usr/bin/codebyr-space"
+    try:
+        r = subprocess.run([binaire, "close", espace_id], capture_output=True, text=True, timeout=15)
+        return r.returncode == 0, (r.stdout or r.stderr or espace_id).strip()
+    except (OSError, subprocess.SubprocessError) as exc:
+        return False, str(exc)
+
+
+def creer_espace(nom, couleur):
+    """Crée un Espace personnalisé Codebyr (nom + couleur #RRGGBB)."""
+    nom = (nom or "").strip()
+    if not nom or len(nom) > 32:
+        return False, "nom d'Espace invalide"
+    if not re.fullmatch(r"#[0-9A-Fa-f]{6}", couleur or ""):
+        return False, "couleur invalide (#RRGGBB attendu)"
+    binaire = shutil.which("codebyr-space") or "/usr/bin/codebyr-space"
+    try:
+        r = subprocess.run([binaire, "create", nom, couleur], capture_output=True, text=True, timeout=15)
+        return r.returncode == 0, (r.stdout or r.stderr or nom).strip()
+    except (OSError, subprocess.SubprocessError) as exc:
         return False, str(exc)
 
 

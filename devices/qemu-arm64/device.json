@@ -11,8 +11,8 @@
     "echelle": 1.5
   },
   "materiel": {
-    "ram_mo": 4096,
-    "cpus": 4,
+    "ram_mo": 8192,
+    "cpus": 8,
     "disque_go": 8,
     "gpu": "virtio-gpu-pci",
     "tactile": "virtio-tablet-pci"

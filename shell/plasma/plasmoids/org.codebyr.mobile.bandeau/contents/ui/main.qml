@@ -29,8 +29,8 @@ PlasmoidItem {
     Plasma5Support.DataSource {
         id: lecteurEtat
         engine: "executable"
-        connectedSources: ["/usr/bin/codebyr-mobile-sceau --etat"]
-        interval: 600
+        connectedSources: ["sh -c 'cat \"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/codebyr/espace-actif.json\" 2>/dev/null || printf \"{}\"'"]
+        interval: 2000
         onNewData: function (source, data) {
             var brut = (data["stdout"] || "").trim();
             if (!brut) {
@@ -131,7 +131,7 @@ PlasmoidItem {
 
         MouseArea {
             anchors.fill: parent
-            onClicked: lanceurSceau.connectSource("/usr/bin/codebyr-mobile-sceau")
+            onClicked: lanceurSceau.connectSource("sh -c 'setsid -f /usr/bin/codebyr-mobile-sceau >/dev/null 2>&1 || (/usr/bin/codebyr-mobile-sceau >/dev/null 2>&1 &)'")
         }
     }
 }

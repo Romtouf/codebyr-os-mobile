@@ -222,7 +222,7 @@ Version: $VERSION
 Architecture: arm64
 Maintainer: Codebyr OS <romain.formationoc@gmail.com>
 Installed-Size: $TAILLE_SHELL
-Depends: codebyr-mobile-core (= $VERSION), plasma-mobile, kwin-wayland, maliit-keyboard, breeze, breeze-icon-theme, fonts-inter, qt6-wayland, qt6-svg-plugins, qml6-module-qtquick-controls, qml6-module-qtquick-layouts, qml6-module-org-kde-kirigami, qml6-module-org-kde-plasma-plasma5support, qt6-declarative-dev-tools, python3-gi
+Depends: codebyr-mobile-core (= $VERSION), plasma-mobile, kwin-wayland, maliit-keyboard, breeze, breeze-icon-theme, fonts-inter, qt6-wayland, qt6-svg-plugins, qml-qt6, qml6-module-qtquick-controls, qml6-module-qtquick-layouts, qml6-module-org-kde-kirigami, qml6-module-org-kde-plasma-plasma5support, qt6-declarative-dev-tools, python3-gi
 Section: admin
 Priority: optional
 Homepage: https://os.codebyr.dev
