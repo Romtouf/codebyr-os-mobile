@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Codebyr OS Mobile — pont CLI du lanceur Luma Linux (réglages, apps, stats, Espaces)."""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+for chemin in (
+    os.environ.get("CODEBYR_LIB", ""),
+    os.environ.get("CODEBYR_MOBILE_LIB", ""),
+    "/usr/lib/codebyr",
+    "/usr/share/codebyr/mobile",
+    os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib"),
+):
+    if chemin and os.path.isdir(chemin) and chemin not in sys.path:
+        sys.path.insert(0, chemin)
+
+import luma_mobile  # noqa: E402
+
+
+def _lancer_preview_qml():
+    qml_bin = shutil.which("qml6") or shutil.which("qml")
+    racine_qml = "/usr/share/plasma/plasmoids/org.codebyr.mobile.homescreen.luma/contents/ui/LumaStandalone.qml"
+    if not os.path.isfile(racine_qml):
+        racine_qml = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "plasma", "plasmoids", "org.codebyr.mobile.homescreen.luma",
+            "contents", "ui", "LumaStandalone.qml",
+        )
+    if not qml_bin or not os.path.isfile(racine_qml):
+        print(json.dumps(luma_mobile.etat_complet_luma(), ensure_ascii=False, indent=2))
+        return 0
+    return subprocess.call([qml_bin, racine_qml])
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        prog="codebyr-luma",
+        description="Backend Linux du lanceur Luma pour Codebyr OS Mobile.",
+    )
+    parser.add_argument("--etat", action="store_true", help="Affiche l'état complet Luma en JSON")
+    parser.add_argument("--stats", action="store_true", help="Affiche les métriques système en JSON")
+    parser.add_argument("--reglages", action="store_true", help="Affiche les réglages Luma en JSON")
+    parser.add_argument("--patch", metavar="JSON", help="Applique un patch JSON partiel aux réglages")
+    parser.add_argument("--reinitialiser", action="store_true", help="Restaure les réglages Luma par défaut")
+    parser.add_argument("--lancer-app", metavar="DESKTOP_ID", help="Lance une application .desktop")
+    parser.add_argument("--lancer-espace", metavar="ESPACE_ID", help="Ouvre un Espace Codebyr isolé")
+    parser.add_argument("--epingler", metavar="DESKTOP_ID", help="Épingle ou retire une app du dock")
+    parser.add_argument("--volume", choices=("plus", "moins", "muet"), help="Ajuste le volume audio")
+    parser.add_argument("--meteo", action="store_true", help="Actualise la météo Open-Meteo (si activée)")
+    parser.add_argument("--ui", action="store_true", help="Ouvre un aperçu autonome du lanceur Luma")
+    args = parser.parse_args(argv)
+
+    if args.etat:
+        print(json.dumps(luma_mobile.etat_complet_luma(), ensure_ascii=False))
+        return 0
+    if args.stats:
+        print(json.dumps(luma_mobile.lire_stats_systeme(), ensure_ascii=False))
+        return 0
+    if args.reglages:
+        print(json.dumps(luma_mobile.charger_reglages(), ensure_ascii=False))
+        return 0
+    if args.reinitialiser:
+        reg = luma_mobile.enregistrer_reglages(luma_mobile.REGLAGES_DEFAUT)
+        print(json.dumps(reg, ensure_ascii=False))
+        return 0
+    if args.patch:
+        try:
+            patch = json.loads(args.patch)
+        except ValueError:
+            return 2
+        reg = luma_mobile.appliquer_patch_reglages(patch)
+        print(json.dumps(reg, ensure_ascii=False))
+        return 0
+    if args.lancer_app:
+        ok, msg = luma_mobile.lancer_application(args.lancer_app)
+        print(json.dumps({"ok": ok, "message": msg}, ensure_ascii=False))
+        return 0 if ok else 2
+    if args.lancer_espace:
+        ok, msg = luma_mobile.lancer_espace(args.lancer_espace)
+        print(json.dumps({"ok": ok, "message": msg}, ensure_ascii=False))
+        return 0 if ok else 2
+    if args.epingler:
+        reg = luma_mobile.basculer_epingle_dock(args.epingler)
+        print(json.dumps(reg, ensure_ascii=False))
+        return 0
+    if args.volume:
+        ok = luma_mobile.regler_volume(args.volume)
+        print(json.dumps({"ok": ok, "stats": luma_mobile.lire_stats_systeme()}, ensure_ascii=False))
+        return 0
+    if args.meteo:
+        reg = luma_mobile.charger_reglages()
+        print(json.dumps(luma_mobile.lire_meteo(reg, forcer_reseau=True), ensure_ascii=False))
+        return 0
+    if args.ui:
+        return _lancer_preview_qml()
+
+    print(json.dumps(luma_mobile.etat_complet_luma(), ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

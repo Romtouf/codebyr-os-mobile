@@ -1,9 +1,9 @@
-// Codebyr OS Mobile — script d'initialisation Plasma Mobile (ergonomie Android).
+// Codebyr OS Mobile — script d'initialisation Plasma Mobile (lanceur Luma Linux).
 // Installé dans /usr/share/plasma/shells/org.kde.plasma.mobileshell/contents/updates/
-// Applique le fond d'écran vertical Codebyr, règle Folio façon Android et insère
-// le bandeau d'Espace dans le panneau haut.
+// Applique le fond d'écran Luma Crépuscule Cuivre et insère le bandeau d'Espace
+// infalsifiable dans le panneau haut.
 
-const FOND_CODEBYR = "/usr/share/backgrounds/codebyr/codebyr-mobile-sombre.svg";
+const FOND_CODEBYR = "/usr/share/backgrounds/codebyr/luma-copper-dusk.svg";
 
 const bureaux = desktops();
 for (let i = 0; i < bureaux.length; i++) {

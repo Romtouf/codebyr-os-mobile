@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 2340" width="1080" height="2340">
+  <defs>
+    <!-- Luma Crépuscule Cuivre (COPPER_DUSK) — fidèle à ProceduralArtwork.kt -->
+    <linearGradient id="ciel-cuivre" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#121017"/>
+      <stop offset="0.34" stop-color="#2B1C1E"/>
+      <stop offset="0.68" stop-color="#6B392B"/>
+      <stop offset="1" stop-color="#181112"/>
+    </linearGradient>
+    <radialGradient id="lueur-cuivre" cx="0.65" cy="0.56" r="0.55">
+      <stop offset="0" stop-color="#F0A36B" stop-opacity="0.42"/>
+      <stop offset="0.52" stop-color="#C46238" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#121017" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="aurore-douce" cx="0.28" cy="0.20" r="0.55">
+      <stop offset="0" stop-color="#E8A87C" stop-opacity="0.14"/>
+      <stop offset="0.6" stop-color="#34D399" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#121017" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="scrim-bas" x1="0" y1="0.55" x2="0" y2="1">
+      <stop offset="0" stop-color="#0E1015" stop-opacity="0"/>
+      <stop offset="1" stop-color="#0E1015" stop-opacity="0.72"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1080" height="2340" fill="url(#ciel-cuivre)"/>
+  <rect width="1080" height="2340" fill="url(#lueur-cuivre)"/>
+  <rect width="1080" height="2340" fill="url(#aurore-douce)"/>
+
+  <!-- Crête montagneuse arrière (#1E1315) -->
+  <path d="M 0 2340 L 0 1690 Q 160 1545 340 1625 T 700 1595 T 1080 1660 L 1080 2340 Z" fill="#1E1315"/>
+  <!-- Crête montagneuse avant (#0E090B) -->
+  <path d="M 0 2340 L 0 1915 Q 210 1835 420 1900 T 820 1865 T 1080 1930 L 1080 2340 Z" fill="#0E090B"/>
+
+  <rect width="1080" height="2340" fill="url(#scrim-bas)"/>
+</svg>

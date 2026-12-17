@@ -1,5 +1,5 @@
 {
-  "disposition": "android-folio",
+  "disposition": "luma-linux",
   "navigation": {
     "mode": "gestes",
     "option_trois_boutons": true
@@ -9,7 +9,7 @@
     "disposition": "azerty",
     "secondaires": ["en"]
   },
-  "fond_ecran": "/usr/share/backgrounds/codebyr/codebyr-mobile-sombre.svg",
+  "fond_ecran": "/usr/share/backgrounds/codebyr/luma-copper-dusk.svg",
   "dock_bas": [
     "org.kde.plasma.dialer.desktop",
     "org.kde.spacebar.desktop",

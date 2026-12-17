@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Luma Launcher
+Name[fr]=Lanceur Luma
+Comment=Luma Linux launcher preview and studio
+Comment[fr]=Aperçu et studio du lanceur Luma Linux
+Exec=/usr/bin/codebyr-luma --ui
+Icon=codebyr-logo
+Categories=System;Settings;
+Terminal=false

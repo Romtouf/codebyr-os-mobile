@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+# Détourne proprement le fichier defaults de plasma-mobile pour définir le lanceur
+# Luma Linux (org.codebyr.mobile.homescreen.luma) comme écran d'accueil par défaut.
+if [ "$1" = "install" ] || [ "$1" = "upgrade" ]; then
+	dpkg-divert --package codebyr-mobile-shell --add --rename \
+		--divert /usr/share/plasma/shells/org.kde.plasma.mobileshell/contents/defaults.distrib \
+		/usr/share/plasma/shells/org.kde.plasma.mobileshell/contents/defaults
+fi
+exit 0

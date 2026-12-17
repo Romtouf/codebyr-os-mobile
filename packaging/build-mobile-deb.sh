@@ -178,7 +178,10 @@ cp "$MOBILE/shell/systemd/codebyr-shell-identite.service" "$SHELL_STAGE/usr/lib/
 cp "$MOBILE/shell/systemd/codebyr-invite-nettoyage.service" "$SHELL_STAGE/usr/lib/systemd/system/"
 cp -a "$MOBILE/shell/kwin/codebyr-mobile-espaces" "$SHELL_STAGE/usr/share/kwin/scripts/"
 cp -a "$MOBILE/shell/plasma/plasmoids/org.codebyr.mobile.bandeau" "$SHELL_STAGE/usr/share/plasma/plasmoids/"
+cp -a "$MOBILE/shell/plasma/plasmoids/org.codebyr.mobile.homescreen.luma" "$SHELL_STAGE/usr/share/plasma/plasmoids/"
 cp -a "$MOBILE/shell/plasma/quicksettings/"* "$SHELL_STAGE/usr/share/plasma/quicksettings/"
+cp "$MOBILE/shell/plasma/mobileshell-defaults" \
+	"$SHELL_STAGE/usr/share/plasma/shells/org.kde.plasma.mobileshell/contents/defaults"
 cp "$MOBILE/shell/plasma/90-codebyr-mobile.js" \
 	"$SHELL_STAGE/usr/share/plasma/shells/org.kde.plasma.mobileshell/contents/updates/"
 cp "$MOBILE/shell/kio/codebyr-mobile-actions.desktop" "$SHELL_STAGE/usr/share/kio/servicemenus/"
@@ -193,6 +196,7 @@ cp "$MOBILE/shell/etc/xdg/autostart/"*.desktop "$SHELL_STAGE/etc/xdg/autostart/"
 cp "$MOBILE/shell/etc/sddm.conf.d/10-codebyr-mobile.conf" "$SHELL_STAGE/etc/sddm.conf.d/"
 cp -a "$MOBILE/shell/sddm/themes/codebyr-mobile" "$SHELL_STAGE/usr/share/sddm/themes/"
 cp "$MOBILE/shell/color-schemes/"*.colors "$SHELL_STAGE/usr/share/color-schemes/"
+cp "$REPO/branding/wallpapers/luma-copper-dusk.svg" "$SHELL_STAGE/usr/share/backgrounds/codebyr/"
 cp "$REPO/branding/wallpapers/codebyr-mobile-sombre.svg" "$SHELL_STAGE/usr/share/backgrounds/codebyr/"
 cp "$REPO/branding/wallpapers/codebyr-sombre.svg" "$SHELL_STAGE/usr/share/backgrounds/codebyr/"
 cp "$REPO/branding/wallpapers/codebyr-clair.svg" "$SHELL_STAGE/usr/share/backgrounds/codebyr/"
@@ -204,7 +208,7 @@ for icone in codebyr-logo.svg io.codebyr.Assistant.svg io.codebyr.Bienvenue.svg 
 done
 
 find "$SHELL_STAGE" -type d -name '__pycache__' -exec rm -rf {} + 2>/dev/null || true
-find "$SHELL_STAGE" -type f \( -name 'codebyr-*' -o -name '*.py' -o -name '*.js' -o -name '*.qml' -o -name '*.json' -o -name '*.desktop' -o -name '*.service' -o -name '*.conf' -o -name '*.override' -o -name '*rc' -o -name '*.colors' -o -name 'kdeglobals' \) \
+find "$SHELL_STAGE" -type f \( -name 'codebyr-*' -o -name '*.py' -o -name '*.js' -o -name '*.qml' -o -name '*.json' -o -name '*.desktop' -o -name '*.service' -o -name '*.conf' -o -name '*.override' -o -name '*rc' -o -name '*.colors' -o -name 'kdeglobals' -o -name 'defaults' \) \
 	-exec sed -i 's/\r$//' {} + 2>/dev/null || true
 
 find "$SHELL_STAGE" -type d -exec chmod 755 {} +
@@ -228,6 +232,11 @@ Description: Shell tactile Codebyr OS Mobile (Plasma Mobile façon Android)
  KWin Wayland anti-usurpation (blocage du plein écran sur Espaces isolés),
  bandeau d'Espace permanent et tiroir tactile du Sceau.
 EOF
+
+for script in preinst postrm; do
+	sed 's/\r$//' "$REPO/packaging/codebyr-mobile-shell.$script" > "$SHELL_STAGE/DEBIAN/$script"
+	chmod 755 "$SHELL_STAGE/DEBIAN/$script"
+done
 
 cat > "$SHELL_STAGE/DEBIAN/postinst" <<'EOF'
 #!/bin/sh

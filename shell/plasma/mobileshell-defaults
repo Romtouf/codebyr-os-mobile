@@ -1,0 +1,12 @@
+# Codebyr OS Mobile — accueil Plasma Mobile par défaut : lanceur Luma Linux.
+[kdeglobals][KDE]
+LookAndFeelPackage=org.kde.breeze.mobile
+
+[Desktop]
+Containment=org.codebyr.mobile.homescreen.luma
+ToolBox=org.kde.plasma.nano.desktoptoolbox
+
+[Desktop][ContainmentActions]
+
+[plasmarc][Theme]
+name=breeze-dark

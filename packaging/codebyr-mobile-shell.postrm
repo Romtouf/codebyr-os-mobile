@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+if [ "$1" = "remove" ] || [ "$1" = "abort-install" ] || [ "$1" = "disappear" ]; then
+	dpkg-divert --package codebyr-mobile-shell --remove --rename \
+		--divert /usr/share/plasma/shells/org.kde.plasma.mobileshell/contents/defaults.distrib \
+		/usr/share/plasma/shells/org.kde.plasma.mobileshell/contents/defaults
+fi
+exit 0

@@ -8,18 +8,18 @@ Rectangle {
     id: racine
     width: 540
     height: 1170
-    color: "#081015"
+    color: "#0E1015"
 
     readonly property bool estFr: !Qt.locale().name || Qt.locale().name.toLowerCase().indexOf("en") !== 0
-    readonly property color couleurFond: "#081015"
-    readonly property color couleurSurface: "#111D24"
-    readonly property color couleurChamp: "#091319"
-    readonly property color couleurBord: "#223540"
-    readonly property color couleurAccent: (typeof config !== "undefined" && config.accent) ? config.accent : "#43C7DF"
-    readonly property color couleurAction: "#0B87A0"
-    readonly property color couleurActionPressee: "#2FB9D4"
-    readonly property color couleurTexte: "#E7EEF1"
-    readonly property color couleurSecondaire: "#93A6B0"
+    readonly property color couleurFond: "#0E1015"
+    readonly property color couleurSurface: "#171A22"
+    readonly property color couleurChamp: "#10131A"
+    readonly property color couleurBord: "#33F6E3D2"
+    readonly property color couleurAccent: (typeof config !== "undefined" && config.accent) ? config.accent : "#E8A87C"
+    readonly property color couleurAction: "#8D5533"
+    readonly property color couleurActionPressee: "#E8A87C"
+    readonly property color couleurTexte: "#F6F2EC"
+    readonly property color couleurSecondaire: "#A29B92"
     readonly property color couleurErreur: "#E25551"
 
     property date maintenant: new Date()
@@ -53,6 +53,14 @@ Rectangle {
         if (h.length < 2) { h = "0" + h; }
         if (m.length < 2) { m = "0" + m; }
         return h + ":" + m;
+    }
+
+    function salutation(d) {
+        var h = d.getHours();
+        if (h >= 5 && h <= 11) { return t("Bonjour.", "Good morning."); }
+        if (h >= 12 && h <= 17) { return t("Bon après-midi.", "Good afternoon."); }
+        if (h >= 18 && h <= 22) { return t("Bonsoir.", "Good evening."); }
+        return t("Bonne nuit.", "Good night.");
     }
 
     function formaterDate(d) {
@@ -239,13 +247,14 @@ Rectangle {
         }
     }
 
-    // Fond plein écran : dégradé obsidienne + fond d'écran SVG Codebyr Mobile.
+    // Fond plein écran : Crépuscule Cuivre Luma (dégradé + SVG procédural).
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
-            GradientStop { position: 0.0; color: "#071015" }
-            GradientStop { position: 0.55; color: "#0B1821" }
-            GradientStop { position: 1.0; color: "#0D222D" }
+            GradientStop { position: 0.0; color: "#121017" }
+            GradientStop { position: 0.38; color: "#2B1C1E" }
+            GradientStop { position: 0.72; color: "#6B392B" }
+            GradientStop { position: 1.0; color: "#181112" }
         }
     }
 
@@ -253,19 +262,19 @@ Rectangle {
         anchors.fill: parent
         source: racine.resoudreUrl(
             typeof config !== "undefined" ? config.background : "",
-            "/usr/share/backgrounds/codebyr/codebyr-mobile-sombre.svg"
+            "/usr/share/backgrounds/codebyr/luma-copper-dusk.svg"
         )
         fillMode: Image.PreserveAspectCrop
         smooth: true
         asynchronous: false
-        opacity: status === Image.Ready ? 0.92 : 0.0
+        opacity: status === Image.Ready ? 0.96 : 0.0
     }
 
-    // Voile subtil pour garantir le contraste WCAG AA du texte sur tout écran.
+    // Voile subtil façon vignette Luma pour garantir le contraste.
     Rectangle {
         anchors.fill: parent
-        color: "#061015"
-        opacity: 0.34
+        color: "#0E1015"
+        opacity: 0.36
     }
 
     ColumnLayout {
@@ -305,7 +314,7 @@ Rectangle {
                 Layout.preferredHeight: 26
                 Layout.preferredWidth: etiquetteSession.implicitWidth + 20
                 radius: 13
-                color: "#111D24"
+                color: "#171A22"
                 border.width: 1
                 border.color: racine.couleurBord
                 opacity: 0.9
@@ -326,35 +335,45 @@ Rectangle {
             }
         }
 
-        Item { Layout.fillHeight: true; Layout.maximumHeight: 54; Layout.minimumHeight: 12 }
+        Item { Layout.fillHeight: true; Layout.maximumHeight: 46; Layout.minimumHeight: 10 }
 
-        // 2. Horloge centrale façon Android moderne.
+        // 2. Horloge éditoriale Serif façon LumaPhone.
         ColumnLayout {
             Layout.alignment: Qt.AlignHCenter
-            spacing: 4
+            spacing: 2
+
+            Text {
+                Layout.alignment: Qt.AlignHCenter
+                text: racine.salutation(racine.maintenant)
+                color: racine.couleurAccent
+                font.family: "serif"
+                font.pixelSize: 16
+                font.letterSpacing: 0.8
+            }
 
             Text {
                 Layout.alignment: Qt.AlignHCenter
                 text: racine.formaterHeure(racine.maintenant)
                 color: racine.couleurTexte
+                font.family: "serif"
                 font.pixelSize: racine.height < 720 ? 48 : 66
                 font.weight: Font.Light
-                font.letterSpacing: 1.5
+                font.letterSpacing: -1.0
             }
 
             Text {
                 Layout.alignment: Qt.AlignHCenter
                 text: racine.formaterDate(racine.maintenant)
                 color: racine.couleurSecondaire
-                font.pixelSize: 15
+                font.pixelSize: 14
                 font.weight: Font.Normal
-                font.letterSpacing: 0.3
+                font.letterSpacing: 1.0
             }
         }
 
-        Item { Layout.fillHeight: true; Layout.maximumHeight: 36; Layout.minimumHeight: 14 }
+        Item { Layout.fillHeight: true; Layout.maximumHeight: 34; Layout.minimumHeight: 12 }
 
-        // 3. Carte de déverrouillage obsidienne.
+        // 3. Carte de déverrouillage Cuivre Éditorial (verre sombre Luma).
         Rectangle {
             id: carteConnexion
             Layout.alignment: Qt.AlignHCenter
@@ -362,7 +381,7 @@ Rectangle {
             Layout.maximumWidth: 380
             Layout.preferredHeight: contenuCarte.implicitHeight + 44
             radius: 26
-            color: Qt.rgba(17 / 255, 29 / 255, 36 / 255, 0.92)
+            color: Qt.rgba(23 / 255, 26 / 255, 34 / 255, 0.90)
             border.width: 1
             border.color: racine.couleurBord
 
@@ -395,7 +414,7 @@ Rectangle {
                         Layout.preferredWidth: 48
                         Layout.preferredHeight: 48
                         radius: 24
-                        color: "#152630"
+                        color: "#212632"
                         border.width: 1.5
                         border.color: racine.couleurAccent
 
@@ -657,7 +676,7 @@ Rectangle {
                     radius: 32
                     color: modelData === "OK"
                         ? (zoneTouche.pressed ? racine.couleurActionPressee : racine.couleurAction)
-                        : (zoneTouche.pressed ? "#1E3340" : Qt.rgba(17 / 255, 29 / 255, 36 / 255, 0.88))
+                        : (zoneTouche.pressed ? "#2A303E" : Qt.rgba(23 / 255, 26 / 255, 34 / 255, 0.88))
                     border.width: modelData === "OK" ? 0 : 1
                     border.color: racine.couleurBord
 
@@ -704,7 +723,7 @@ Rectangle {
                 Layout.preferredHeight: 46
                 Layout.fillWidth: true
                 radius: 23
-                color: zoneInvite.pressed ? "#1B2E39" : Qt.rgba(17 / 255, 29 / 255, 36 / 255, 0.90)
+                color: zoneInvite.pressed ? "#2A303E" : Qt.rgba(23 / 255, 26 / 255, 34 / 255, 0.90)
                 border.width: 1
                 border.color: racine.couleurBord
 
@@ -746,7 +765,7 @@ Rectangle {
                 Layout.preferredWidth: 46
                 Layout.preferredHeight: 46
                 radius: 23
-                color: zoneRedemarrer.pressed ? "#1B2E39" : Qt.rgba(17 / 255, 29 / 255, 36 / 255, 0.90)
+                color: zoneRedemarrer.pressed ? "#2A303E" : Qt.rgba(23 / 255, 26 / 255, 34 / 255, 0.90)
                 border.width: 1
                 border.color: racine.couleurBord
 
@@ -784,7 +803,7 @@ Rectangle {
                 Layout.preferredWidth: 46
                 Layout.preferredHeight: 46
                 radius: 23
-                color: zoneEteindre.pressed ? "#381B1E" : Qt.rgba(17 / 255, 29 / 255, 36 / 255, 0.90)
+                color: zoneEteindre.pressed ? "#381B1E" : Qt.rgba(23 / 255, 26 / 255, 34 / 255, 0.90)
                 border.width: 1
                 border.color: racine.couleurBord
 

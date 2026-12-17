@@ -232,7 +232,7 @@ console.log(JSON.stringify({ ajouts, configs }));
         self.assertEqual(r.returncode, 0, r.stderr)
         res = json.loads(r.stdout)
         self.assertEqual(res["ajouts"], ["org.codebyr.mobile.bandeau"])
-        self.assertIn(["Image", "/usr/share/backgrounds/codebyr/codebyr-mobile-sombre.svg"], res["configs"])
+        self.assertIn(["Image", "/usr/share/backgrounds/codebyr/luma-copper-dusk.svg"], res["configs"])
         self.assertIn(["showFavoritesBarBackground", True], res["configs"])
         self.assertIn(["showFavoritesAppLabels", False], res["configs"])
 
@@ -244,7 +244,7 @@ console.log(JSON.stringify({ ajouts, configs }));
 
         with open(os.path.join(SHELL, "etc", "xdg", "codebyr-mobile-layout.json"), encoding="utf-8") as f:
             layout = json.load(f)
-        self.assertEqual(layout["disposition"], "android-folio")
+        self.assertEqual(layout["disposition"], "luma-linux")
         self.assertEqual(layout["clavier"]["disposition"], "azerty")
         self.assertIn("io.codebyr.MobileSceau.desktop", layout["dock_bas"])
         self.assertIn("firefox-esr.desktop", layout["dock_bas"])
@@ -341,8 +341,8 @@ class ChaineImageQemuEtEmpaquetageShell(unittest.TestCase):
 
         with open(os.path.join(theme_dir, "theme.conf"), encoding="utf-8") as f:
             conf = f.read()
-        self.assertIn("codebyr-mobile-sombre.svg", conf)
-        self.assertIn("#43C7DF", conf)
+        self.assertIn("luma-copper-dusk.svg", conf)
+        self.assertIn("#E8A87C", conf)
 
         with open(os.path.join(theme_dir, "Main.qml"), encoding="utf-8") as f:
             qml = f.read()
@@ -353,16 +353,16 @@ class ChaineImageQemuEtEmpaquetageShell(unittest.TestCase):
         self.assertIn("userModel", qml)
         self.assertIn("sessionModel", qml)
 
-        with open(os.path.join(SHELL, "color-schemes", "CodebyrSombre.colors"), encoding="utf-8") as f:
+        with open(os.path.join(SHELL, "color-schemes", "LumaCuivre.colors"), encoding="utf-8") as f:
             colors = f.read()
-        self.assertIn("ColorScheme=CodebyrSombre", colors)
-        self.assertIn("BackgroundNormal=11,20,25", colors)
+        self.assertIn("ColorScheme=LumaCuivre", colors)
+        self.assertIn("BackgroundNormal=14,16,21", colors)
 
         with open(os.path.join(SHELL, "etc", "xdg", "kdeglobals"), encoding="utf-8") as f:
             kdeg = f.read()
-        self.assertIn("ColorScheme=CodebyrSombre", kdeg)
+        self.assertIn("ColorScheme=LumaCuivre", kdeg)
         self.assertIn("Theme=breeze-dark", kdeg)
-        self.assertIn("AccentColor=67,199,223", kdeg)
+        self.assertIn("AccentColor=232,168,124", kdeg)
         self.assertIn("Inter,10", kdeg)
 
         with open(os.path.join(SHELL, "etc", "xdg", "plasmarc"), encoding="utf-8") as f:

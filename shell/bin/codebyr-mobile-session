@@ -25,9 +25,9 @@ if command -v plasma-mobile-envmanager >/dev/null 2>&1; then
 	QT_QPA_PLATFORM=offscreen plasma-mobile-envmanager --apply-settings || true
 fi
 
-# Appliquer une fois l'identité visuelle sombre Codebyr (sans écraser les choix futurs).
+# Appliquer une fois l'identité visuelle Luma Cuivre Éditorial (sans écraser les choix futurs).
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
-MARQUEUR="$CFG/.codebyr-theme-mobile-v1"
+MARQUEUR="$CFG/.codebyr-theme-mobile-v2"
 if [ ! -f "$MARQUEUR" ]; then
 	mkdir -p "$CFG"
 	for rc in kdeglobals plasmarc kscreenlockerrc plasmamobilerc; do
