@@ -1,0 +1,51 @@
+#!/bin/sh
+# Codebyr OS Mobile — ouverture/fermeture dynamique du pare-feu nftables pour
+# le partage de connexion (hotspot Wi-Fi ou USB tethering NetworkManager).
+# Par défaut, aucune porte n'est ouverte (policy drop intacte).
+set -eu
+
+IFACE="${1:-}"
+ACTION="${2:-}"
+
+case "$IFACE" in
+	""|*[!A-Za-z0-9_.-]*) exit 0 ;;
+esac
+
+command -v nft >/dev/null 2>&1 || exit 0
+nft list table inet filter >/dev/null 2>&1 || exit 0
+
+TAG="codebyr-hotspot:$IFACE"
+
+retirer_regles() {
+	for chaine in input forward; do
+		nft -a list chain inet filter "$chaine" 2>/dev/null \
+			| awk -v tag="comment \"$TAG\"" 'index($0, tag) { for (i = 1; i <= NF; i++) if ($i == "handle") print $(i + 1) }' \
+			| while read -r handle; do
+				[ -n "$handle" ] && nft delete rule inet filter "$chaine" handle "$handle" 2>/dev/null || true
+			done
+	done
+}
+
+est_partage() {
+	[ -n "${CONNECTION_UUID:-}" ] || return 1
+	command -v nmcli >/dev/null 2>&1 || return 1
+	[ "$(nmcli -g ipv4.method connection show uuid "$CONNECTION_UUID" 2>/dev/null || true)" = "shared" ]
+}
+
+case "$ACTION" in
+	up)
+		retirer_regles
+		if est_partage; then
+			nft add rule inet filter input iifname "$IFACE" udp dport 67 accept comment "\"$TAG\""
+			nft add rule inet filter input iifname "$IFACE" udp dport 53 accept comment "\"$TAG\""
+			nft add rule inet filter input iifname "$IFACE" tcp dport 53 accept comment "\"$TAG\""
+			nft add rule inet filter forward iifname "$IFACE" accept comment "\"$TAG\""
+			nft add rule inet filter forward oifname "$IFACE" ct state established,related accept comment "\"$TAG\""
+		fi
+		;;
+	down|pre-down)
+		retirer_regles
+		;;
+esac
+
+exit 0

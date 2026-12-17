@@ -5,4 +5,7 @@ libegl-mesa0
 modemmanager
 libqmi-utils
 libmbim-utils
+wys
+cryptsetup-initramfs
+unl0kr
 firmware-linux-free

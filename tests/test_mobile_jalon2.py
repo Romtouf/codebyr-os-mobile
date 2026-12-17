@@ -297,6 +297,13 @@ class ChaineImageQemuEtEmpaquetageShell(unittest.TestCase):
                        "qt6-svg-plugins", "qml6-module-qtquick-controls",
                        "qml6-module-qtquick-layouts",
                        "firefox-esr-mobile-config", "keepassxc-minimal",
+                       "wpasupplicant", "iw", "rfkill", "wireless-regdb",
+                       "dnsmasq-base", "iptables", "wireguard-tools",
+                       "systemd-timesyncd", "alsa-ucm-conf", "pipewire-alsa",
+                       "callaudiod", "libspa-0.2-libcamera", "gstreamer1.0-libav",
+                       "mobile-broadband-provider-info", "mmsd-tng",
+                       "iio-sensor-proxy", "feedbackd", "geoclue-2.0", "libnfc-bin",
+                       "udisks2", "kio-extras", "exfatprogs", "dosfstools", "ntfs-3g",
                        "plasma-discover", "plasma-discover-backend-flatpak",
                        "upower", "bluez", "bluedevil", "libspa-0.2-bluetooth",
                        "kclock", "plasma-phonebook", "calindori", "kweather",
@@ -305,6 +312,15 @@ class ChaineImageQemuEtEmpaquetageShell(unittest.TestCase):
             self.assertIn(requis, contenu, requis)
         with open(os.path.join(RACINE, "packaging", "codebyr-mobile-core.postinst"), encoding="utf-8") as f:
             self.assertIn("flathub.flatpakrepo", f.read())
+        with open(os.path.join(RACINE, "core", "etc", "geoclue", "conf.d", "90-codebyr-mobile.conf"), encoding="utf-8") as f:
+            geo = f.read()
+        self.assertIn("[wifi]\nenable=false", geo)
+        self.assertIn("[modem-gps]\nenable=true", geo)
+        with open(os.path.join(RACINE, "core", "etc", "NetworkManager", "dispatcher.d", "90-codebyr-hotspot"), encoding="utf-8") as f:
+            hs = f.read()
+        self.assertIn("codebyr-hotspot:", hs)
+        self.assertIn("udp dport 67", hs)
+        self.assertIn("retirer_regles", hs)
 
     def test_scripts_build_reproductibles_et_sans_chemin_tmp_fixe(self):
         with open(os.path.join(RACINE, "scripts", "build-rootfs.sh"), encoding="utf-8") as f:

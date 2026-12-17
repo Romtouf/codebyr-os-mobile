@@ -60,6 +60,8 @@ for chemin in \
 	etc/apt/preferences.d/codebyr-mobile.pref \
 	etc/apt/apt.conf.d/51codebyr-unattended \
 	etc/flatpak/remotes.d/flathub.flatpakrepo \
+	etc/geoclue/conf.d/90-codebyr-mobile.conf \
+	etc/NetworkManager/dispatcher.d/90-codebyr-hotspot \
 	etc/xdg/mimeapps.list \
 	etc/sysctl.d/91-codebyr-noyau.conf \
 	etc/apparmor.d/codebyr-net-proxy \
@@ -117,6 +119,10 @@ find "$CORE" -type d -exec chmod 755 {} +
 find "$CORE" -type f -exec chmod 644 {} +
 find "$CORE/usr/bin" -type f -exec chmod 755 {} +
 find "$CORE/usr/lib/codebyr" -type f -exec chmod 755 {} +
+if [ -f "$CORE/etc/NetworkManager/dispatcher.d/90-codebyr-hotspot" ]; then
+	sed -i 's/\r$//' "$CORE/etc/NetworkManager/dispatcher.d/90-codebyr-hotspot"
+	chmod 755 "$CORE/etc/NetworkManager/dispatcher.d/90-codebyr-hotspot"
+fi
 
 TAILLE_CORE="$(du -sk "$CORE" | cut -f1)"
 mkdir -p "$CORE/DEBIAN"

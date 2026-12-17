@@ -481,10 +481,22 @@ l'état réel est remonté par `codebyr-space isolation` et `verifier-isolation`
     ré-ouvrir le micro aux Espaces isolés.
   - **Caméra, GPS, capteurs et stockage externe (USB-C OTG / microSD)** :
     `/dev/video*`, GPS et capteurs inertiels ne sont jamais montés dans les
-    Espaces par défaut (`plateforme.py` les exclut de la liste blanche). Tout
-    fichier issu d'un stockage USB-C OTG ou microSD inconnu (`/media`, `/mnt`,
-    `/run/udisks2`) s'ouvre automatiquement sous cloche Jetable hors-ligne jusqu'à
-    adoption explicite « Ce fichier m'appartient » ou confiance matérielle.
+    Espaces par défaut (`plateforme.py` les exclut de la liste blanche). La
+    géolocalisation système (`geoclue-2.0`) est verrouillée sur le seul GPS
+    matériel (`/etc/geoclue/conf.d/90-codebyr-mobile.conf` : bornes Wi-Fi et
+    cellulaires réseau coupées). Tout fichier issu d'un stockage USB-C OTG ou
+    microSD inconnu (`/media`, `/mnt`, `/run/udisks2`, FAT32/exFAT/NTFS) s'ouvre
+    automatiquement sous cloche Jetable hors-ligne jusqu'à adoption explicite
+    « Ce fichier m'appartient » ou confiance matérielle.
+  - **Partage de connexion (hotspot Wi-Fi / USB), NFC et VoLTE/5G** : le
+    pare-feu `nftables` conserve sa politique `drop` par défaut ; seul le script
+    dispatcher `/etc/NetworkManager/dispatcher.d/90-codebyr-hotspot` ouvre
+    DHCP/DNS/routage sur l'unique interface en mode `shared` pendant le partage,
+    puis referme dès sa coupure. Le NFC (`libnfc-bin`) couvre la lecture/écriture
+    de tags si le pilote noyau expose la puce, mais **pas** le paiement sans
+    contact bancaire (HCE / attestation propriétaire Google Play Integrity). Le
+    support VoLTE et 5G NR dépend du firmware modem et de la pile IMS propres à
+    chaque appareil.
   - **Chiffrement au démarrage** : sur profils *mainline* (Snapdragon SDM845,
     QEMU), Codebyr s'appuie sur LUKS2 + clavier tactile initramfs `unl0kr` ; sur
     Halium, le chiffrement dépend de la partition `/data` vendeur (FBE/FDE).
