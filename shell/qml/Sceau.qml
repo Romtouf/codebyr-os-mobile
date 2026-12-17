@@ -146,21 +146,21 @@ Kirigami.ApplicationWindow {
                         onClicked: fenetre.ouvrirEspace(modelData.id)
 
                         background: Rectangle {
-                            radius: 14
-                            color: "#1B222C"
+                            radius: 16
+                            color: "#111D24"
                             border.width: 2
                             border.color: /^#[0-9A-Fa-f]{6}$/.test(modelData.couleur || "")
-                                ? modelData.couleur : "#6E7681"
+                                ? modelData.couleur : "#6E7E89"
                         }
 
                         contentItem: RowLayout {
                             spacing: 12
                             Rectangle {
-                                width: 14
-                                height: 14
+                                Layout.preferredWidth: 14
+                                Layout.preferredHeight: 14
                                 radius: 7
                                 color: /^#[0-9A-Fa-f]{6}$/.test(modelData.couleur || "")
-                                    ? modelData.couleur : "#6E7681"
+                                    ? modelData.couleur : "#6E7E89"
                             }
                             ColumnLayout {
                                 Layout.fillWidth: true
@@ -169,7 +169,7 @@ Kirigami.ApplicationWindow {
                                     text: modelData.nom
                                     font.bold: true
                                     font.pixelSize: 16
-                                    color: "#F0F6FC"
+                                    color: "#E7EEF1"
                                 }
                                 Controls.Label {
                                     text: modelData.ephemere
@@ -180,7 +180,7 @@ Kirigami.ApplicationWindow {
                                                 ? (fenetre.textes.liste_blanche_desc || "Liste blanche · sans micro ni GPU")
                                                 : (fenetre.textes.blinde_desc || "Blindé · compte séparé")))
                                     font.pixelSize: 12
-                                    color: "#9BA3AE"
+                                    color: "#93A6B0"
                                 }
                             }
                         }

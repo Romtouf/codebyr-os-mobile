@@ -78,11 +78,11 @@ Kirigami.ApplicationWindow {
                         required property var modelData
                         Layout.fillWidth: true
                         implicitHeight: colEsp.implicitHeight + 24
-                        radius: 14
-                        color: "#1B222C"
+                        radius: 16
+                        color: "#111D24"
                         border.width: 2
                         border.color: /^#[0-9A-Fa-f]{6}$/.test(modelData.couleur || "")
-                            ? modelData.couleur : "#6E7681"
+                            ? modelData.couleur : "#6E7E89"
 
                         ColumnLayout {
                             id: colEsp
@@ -94,7 +94,7 @@ Kirigami.ApplicationWindow {
                                 text: modelData.nom
                                 font.bold: true
                                 font.pixelSize: 16
-                                color: "#F0F6FC"
+                                color: "#E7EEF1"
                             }
                             Controls.Label {
                                 text: "Compte : " + (modelData.compte || "bureau")
@@ -103,7 +103,7 @@ Kirigami.ApplicationWindow {
                                     + " · GPU : " + (modelData.gpu === false ? "coupé" : "actif")
                                 wrapMode: Text.WordWrap
                                 Layout.fillWidth: true
-                                color: "#9BA3AE"
+                                color: "#93A6B0"
                             }
                         }
                     }

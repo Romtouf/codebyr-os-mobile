@@ -91,15 +91,15 @@ PlasmoidItem {
             spacing: 6
 
             Rectangle {
-                width: 10
-                height: 10
+                Layout.preferredWidth: 10
+                Layout.preferredHeight: 10
                 radius: 5
-                color: racine.estEspace ? racine.couleurValide : "#8B949E"
+                color: racine.estEspace ? racine.couleurValide : "#43C7DF"
             }
 
             Text {
                 text: racine.estEspace ? racine.espaceNom : "Codebyr"
-                color: "#F0F6FC"
+                color: "#E7EEF1"
                 font.bold: true
                 font.pixelSize: 13
             }

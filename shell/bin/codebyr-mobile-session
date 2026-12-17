@@ -25,5 +25,18 @@ if command -v plasma-mobile-envmanager >/dev/null 2>&1; then
 	QT_QPA_PLATFORM=offscreen plasma-mobile-envmanager --apply-settings || true
 fi
 
+# Appliquer une fois l'identité visuelle sombre Codebyr (sans écraser les choix futurs).
+CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
+MARQUEUR="$CFG/.codebyr-theme-mobile-v1"
+if [ ! -f "$MARQUEUR" ]; then
+	mkdir -p "$CFG"
+	for rc in kdeglobals plasmarc kscreenlockerrc plasmamobilerc; do
+		if [ -f "/etc/xdg/$rc" ]; then
+			cp "/etc/xdg/$rc" "$CFG/$rc"
+		fi
+	done
+	: > "$MARQUEUR"
+fi
+
 export PLASMA_DEFAULT_SHELL=org.kde.plasma.mobileshell
 exec /usr/bin/startplasma-wayland --inputmethod maliit-keyboard

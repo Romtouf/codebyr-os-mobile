@@ -69,8 +69,10 @@ Kirigami.ApplicationWindow {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: colEtat.implicitHeight + 24
-                radius: 14
-                color: "#1B222C"
+                radius: 16
+                color: "#111D24"
+                border.width: 1
+                border.color: "#223540"
 
                 ColumnLayout {
                     id: colEtat
@@ -80,19 +82,19 @@ Kirigami.ApplicationWindow {
                     Controls.Label {
                         text: fenetre.textes.en_ce_moment || "En ce moment"
                         font.bold: true
-                        color: "#F0F6FC"
+                        color: "#E7EEF1"
                     }
                     Controls.Label {
                         text: fenetre.etat.bouclier || ""
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
-                        color: "#C9D1D9"
+                        color: "#43C7DF"
                     }
                     Controls.Label {
                         text: fenetre.etat.banque || ""
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
-                        color: "#9BA3AE"
+                        color: "#93A6B0"
                     }
                 }
             }
@@ -110,10 +112,10 @@ Kirigami.ApplicationWindow {
                     visible: fenetre.correspond(modelData)
                     Layout.fillWidth: true
                     implicitHeight: colQ.implicitHeight + 24
-                    radius: 12
-                    color: "#161B22"
+                    radius: 14
+                    color: "#111D24"
                     border.width: 1
-                    border.color: "#30363D"
+                    border.color: "#223540"
 
                     ColumnLayout {
                         id: colQ
@@ -125,13 +127,13 @@ Kirigami.ApplicationWindow {
                             font.bold: true
                             wrapMode: Text.WordWrap
                             Layout.fillWidth: true
-                            color: "#F0F6FC"
+                            color: "#E7EEF1"
                         }
                         Controls.Label {
                             text: modelData.reponse
                             wrapMode: Text.WordWrap
                             Layout.fillWidth: true
-                            color: "#C9D1D9"
+                            color: "#93A6B0"
                         }
                     }
                 }

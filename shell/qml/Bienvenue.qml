@@ -72,7 +72,7 @@ Kirigami.ApplicationWindow {
                                     wrapMode: Text.WordWrap
                                     horizontalAlignment: Text.AlignHCenter
                                     Layout.fillWidth: true
-                                    color: "#C9D1D9"
+                                    color: "#93A6B0"
                                 }
                             }
 
@@ -87,7 +87,9 @@ Kirigami.ApplicationWindow {
                                         required property var modelData
                                         spacing: 10
                                         Rectangle {
-                                            width: 14; height: 14; radius: 7
+                                            Layout.preferredWidth: 14
+                                            Layout.preferredHeight: 14
+                                            radius: 7
                                             color: modelData.couleur
                                         }
                                         Controls.Label { text: modelData.nom }

@@ -1,0 +1,16 @@
+[SddmGreeterTheme]
+Name=Codebyr OS Mobile
+Description=Écran de verrouillage et connexion tactile façon Android pour Codebyr OS Mobile
+Description[en]=Android-style touch lockscreen and login theme for Codebyr OS Mobile
+Author=Codebyr OS
+Copyright=Codebyr OS
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=1.0
+Website=https://os.codebyr.dev
+MainScript=Main.qml
+ConfigFile=theme.conf
+TranslationsDirectory=translations
+Theme-Id=codebyr-mobile
+Theme-API=2.0
+QtVersion=6

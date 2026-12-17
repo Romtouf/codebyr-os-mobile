@@ -232,7 +232,9 @@ console.log(JSON.stringify({ ajouts, configs }));
         self.assertEqual(r.returncode, 0, r.stderr)
         res = json.loads(r.stdout)
         self.assertEqual(res["ajouts"], ["org.codebyr.mobile.bandeau"])
-        self.assertIn(["Image", "/usr/share/backgrounds/codebyr/codebyr-sombre.svg"], res["configs"])
+        self.assertIn(["Image", "/usr/share/backgrounds/codebyr/codebyr-mobile-sombre.svg"], res["configs"])
+        self.assertIn(["showFavoritesBarBackground", True], res["configs"])
+        self.assertIn(["showFavoritesAppLabels", False], res["configs"])
 
     def test_ergonomie_android_gestes_dock_et_azerty(self):
         with open(os.path.join(SHELL, "etc", "xdg", "plasmamobilerc"), encoding="utf-8") as f:
@@ -291,6 +293,9 @@ class ChaineImageQemuEtEmpaquetageShell(unittest.TestCase):
                          "halium", "lomiri", "ofono", "modemmanager"):
             self.assertNotIn(interdit, contenu, interdit)
         for requis in ("plasma-mobile", "kwin-wayland", "maliit-keyboard",
+                       "breeze", "breeze-icon-theme", "fonts-inter",
+                       "qt6-svg-plugins", "qml6-module-qtquick-controls",
+                       "qml6-module-qtquick-layouts",
                        "firefox-esr-mobile-config", "keepassxc-minimal",
                        "bubblewrap", "libseccomp2", "apparmor", "nftables"):
             self.assertIn(requis, contenu, requis)
@@ -323,6 +328,66 @@ class ChaineImageQemuEtEmpaquetageShell(unittest.TestCase):
         with open(os.path.join(SHELL, "etc", "sddm.conf.d", "10-codebyr-mobile.conf"), encoding="utf-8") as f:
             sddm = f.read()
         self.assertNotIn("[Autologin]", sddm)
+        self.assertIn("[Theme]", sddm)
+        self.assertIn("Current=codebyr-mobile", sddm)
+
+    def test_theme_sddm_qt6_tactile_et_identite_visuelle_sombre(self):
+        theme_dir = os.path.join(SHELL, "sddm", "themes", "codebyr-mobile")
+        with open(os.path.join(theme_dir, "metadata.desktop"), encoding="utf-8") as f:
+            meta = f.read()
+        self.assertIn("QtVersion=6", meta)
+        self.assertIn("MainScript=Main.qml", meta)
+        self.assertIn("ConfigFile=theme.conf", meta)
+
+        with open(os.path.join(theme_dir, "theme.conf"), encoding="utf-8") as f:
+            conf = f.read()
+        self.assertIn("codebyr-mobile-sombre.svg", conf)
+        self.assertIn("#43C7DF", conf)
+
+        with open(os.path.join(theme_dir, "Main.qml"), encoding="utf-8") as f:
+            qml = f.read()
+        self.assertIn("import QtQuick", qml)
+        self.assertNotIn("org.kde.", qml, "le greeter SDDM doit rester autonome en QtQuick pur")
+        self.assertIn('sddm.login("invite", ""', qml)
+        self.assertIn("codebyr-mobile", qml)
+        self.assertIn("userModel", qml)
+        self.assertIn("sessionModel", qml)
+
+        with open(os.path.join(SHELL, "color-schemes", "CodebyrSombre.colors"), encoding="utf-8") as f:
+            colors = f.read()
+        self.assertIn("ColorScheme=CodebyrSombre", colors)
+        self.assertIn("BackgroundNormal=11,20,25", colors)
+
+        with open(os.path.join(SHELL, "etc", "xdg", "kdeglobals"), encoding="utf-8") as f:
+            kdeg = f.read()
+        self.assertIn("ColorScheme=CodebyrSombre", kdeg)
+        self.assertIn("Theme=breeze-dark", kdeg)
+        self.assertIn("AccentColor=67,199,223", kdeg)
+        self.assertIn("Inter,10", kdeg)
+
+        with open(os.path.join(SHELL, "etc", "xdg", "plasmarc"), encoding="utf-8") as f:
+            self.assertIn("name=breeze-dark", f.read())
+
+        with open(os.path.join(SHELL, "etc", "xdg", "plasmamobilerc"), encoding="utf-8") as f:
+            pm = f.read()
+        self.assertIn("[InitialStart]", pm)
+        self.assertIn("wizardFinished=true", pm)
+
+        self.assertTrue(os.path.isfile(os.path.join(RACINE, "branding", "wallpapers", "codebyr-mobile-sombre.svg")))
+        import xml.etree.ElementTree as ET
+        ET.parse(os.path.join(RACINE, "branding", "wallpapers", "codebyr-mobile-sombre.svg"))
+
+        # Vérifie l'équilibre des délimiteurs QML de Main.qml (hors chaînes et commentaires).
+        propre = re.sub(r'//[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', "", qml)
+        self.assertEqual(propre.count("{"), propre.count("}"), "accolades QML déséquilibrées")
+        self.assertEqual(propre.count("("), propre.count(")"), "parenthèses QML déséquilibrées")
+        self.assertEqual(propre.count("["), propre.count("]"), "crochets QML déséquilibrés")
+
+        with open(os.path.join(RACINE, "packaging", "build-mobile-deb.sh"), encoding="utf-8") as f:
+            deb = f.read()
+        self.assertIn("usr/share/sddm/themes", deb)
+        self.assertIn("usr/share/color-schemes", deb)
+        self.assertIn("codebyr-mobile-sombre.svg", deb)
 
     def test_tous_les_fichiers_mobile_sont_lf_et_sans_date(self):
         date = re.compile(r"\b\d{2}/\d{2}/20\d{2}\b")

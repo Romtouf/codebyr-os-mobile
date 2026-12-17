@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 2340" width="1080" height="2340">
+  <defs>
+    <linearGradient id="fond-mobile" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#071015"/>
+      <stop offset="0.48" stop-color="#0B1821"/>
+      <stop offset="1" stop-color="#0D222D"/>
+    </linearGradient>
+    <radialGradient id="halo-central" cx="0.5" cy="0.44" r="0.55">
+      <stop offset="0" stop-color="#10A5C2" stop-opacity="0.18"/>
+      <stop offset="0.55" stop-color="#0B87A0" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#0B1419" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="halo-haut" cx="0.82" cy="0.12" r="0.45">
+      <stop offset="0" stop-color="#43C7DF" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#0B1419" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="halo-bas" cx="0.18" cy="0.88" r="0.50">
+      <stop offset="0" stop-color="#2FA36B" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#0B1419" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1080" height="2340" fill="url(#fond-mobile)"/>
+  <rect width="1080" height="2340" fill="url(#halo-central)"/>
+  <rect width="1080" height="2340" fill="url(#halo-haut)"/>
+  <rect width="1080" height="2340" fill="url(#halo-bas)"/>
+
+  <!-- Cercles orbitaux subtils centrés sur le Sceau -->
+  <g fill="none" stroke="#43C7DF">
+    <circle cx="540" cy="1040" r="290" stroke-width="1.5" stroke-opacity="0.07"/>
+    <circle cx="540" cy="1040" r="415" stroke-width="1.2" stroke-opacity="0.045"/>
+    <circle cx="540" cy="1040" r="545" stroke-width="1" stroke-opacity="0.03"/>
+  </g>
+
+  <!-- Le Sceau Codebyr, proportionné au format vertical 9:19,5 -->
+  <g transform="translate(540,1040) scale(4.6) translate(-50,-50)" fill="none" stroke-width="12.5" stroke-linecap="round">
+    <path d="M 84.64 70 A 40 40 0 0 1 19.36 75.71" stroke="#4E8FEF" stroke-opacity="0.17"/>
+    <path d="M 13.75 66.91 A 40 40 0 0 1 36.32 12.42" stroke="#8F6CF0" stroke-opacity="0.17"/>
+    <path d="M 46.51 10.15 A 40 40 0 0 1 84.64 30" stroke="#2FA36B" stroke-opacity="0.17"/>
+  </g>
+  <circle cx="540" cy="1040" r="32" fill="#43C7DF" fill-opacity="0.14"/>
+  <circle cx="540" cy="1040" r="14" fill="#43C7DF" fill-opacity="0.58"/>
+</svg>

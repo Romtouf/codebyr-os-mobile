@@ -34,9 +34,15 @@ plasma-mobile-tweaks
 kwin-wayland
 sddm
 maliit-keyboard
+breeze
+breeze-icon-theme
+fonts-inter
 qt6-wayland
+qt6-svg-plugins
 qtwayland5
 qt6-declarative-dev-tools
+qml6-module-qtquick-controls
+qml6-module-qtquick-layouts
 qml6-module-org-kde-kirigami
 qml6-module-org-kde-plasma-plasma5support
 xdg-desktop-portal

@@ -164,6 +164,8 @@ mkdir -p \
 	"$SHELL_STAGE/usr/share/wayland-sessions" \
 	"$SHELL_STAGE/usr/share/glib-2.0/schemas" \
 	"$SHELL_STAGE/usr/share/backgrounds/codebyr" \
+	"$SHELL_STAGE/usr/share/color-schemes" \
+	"$SHELL_STAGE/usr/share/sddm/themes" \
 	"$SHELL_STAGE/usr/share/icons/hicolor/scalable/apps" \
 	"$SHELL_STAGE/etc/xdg/autostart" \
 	"$SHELL_STAGE/etc/sddm.conf.d" \
@@ -189,6 +191,9 @@ for f in "$MOBILE/shell/etc/xdg/"*; do
 done
 cp "$MOBILE/shell/etc/xdg/autostart/"*.desktop "$SHELL_STAGE/etc/xdg/autostart/"
 cp "$MOBILE/shell/etc/sddm.conf.d/10-codebyr-mobile.conf" "$SHELL_STAGE/etc/sddm.conf.d/"
+cp -a "$MOBILE/shell/sddm/themes/codebyr-mobile" "$SHELL_STAGE/usr/share/sddm/themes/"
+cp "$MOBILE/shell/color-schemes/"*.colors "$SHELL_STAGE/usr/share/color-schemes/"
+cp "$REPO/branding/wallpapers/codebyr-mobile-sombre.svg" "$SHELL_STAGE/usr/share/backgrounds/codebyr/"
 cp "$REPO/branding/wallpapers/codebyr-sombre.svg" "$SHELL_STAGE/usr/share/backgrounds/codebyr/"
 cp "$REPO/branding/wallpapers/codebyr-clair.svg" "$SHELL_STAGE/usr/share/backgrounds/codebyr/"
 for icone in codebyr-logo.svg io.codebyr.Assistant.svg io.codebyr.Bienvenue.svg \
@@ -199,7 +204,7 @@ for icone in codebyr-logo.svg io.codebyr.Assistant.svg io.codebyr.Bienvenue.svg 
 done
 
 find "$SHELL_STAGE" -type d -name '__pycache__' -exec rm -rf {} + 2>/dev/null || true
-find "$SHELL_STAGE" -type f \( -name 'codebyr-*' -o -name '*.py' -o -name '*.js' -o -name '*.qml' -o -name '*.json' -o -name '*.desktop' -o -name '*.service' -o -name '*.conf' -o -name '*.override' -o -name '*rc' \) \
+find "$SHELL_STAGE" -type f \( -name 'codebyr-*' -o -name '*.py' -o -name '*.js' -o -name '*.qml' -o -name '*.json' -o -name '*.desktop' -o -name '*.service' -o -name '*.conf' -o -name '*.override' -o -name '*rc' -o -name '*.colors' -o -name 'kdeglobals' \) \
 	-exec sed -i 's/\r$//' {} + 2>/dev/null || true
 
 find "$SHELL_STAGE" -type d -exec chmod 755 {} +
@@ -213,7 +218,7 @@ Version: $VERSION
 Architecture: arm64
 Maintainer: Codebyr OS <romain.formationoc@gmail.com>
 Installed-Size: $TAILLE_SHELL
-Depends: codebyr-mobile-core (= $VERSION), plasma-mobile, kwin-wayland, maliit-keyboard, qt6-wayland, qml6-module-org-kde-kirigami, qml6-module-org-kde-plasma-plasma5support, qt6-declarative-dev-tools, python3-gi
+Depends: codebyr-mobile-core (= $VERSION), plasma-mobile, kwin-wayland, maliit-keyboard, breeze, breeze-icon-theme, fonts-inter, qt6-wayland, qt6-svg-plugins, qml6-module-qtquick-controls, qml6-module-qtquick-layouts, qml6-module-org-kde-kirigami, qml6-module-org-kde-plasma-plasma5support, qt6-declarative-dev-tools, python3-gi
 Section: admin
 Priority: optional
 Homepage: https://os.codebyr.dev

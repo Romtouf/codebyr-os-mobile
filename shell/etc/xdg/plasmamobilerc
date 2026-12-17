@@ -7,5 +7,9 @@ gesturePanelEnabled=true
 animationsEnabled=true
 convergenceModeEnabled=false
 
+[InitialStart]
+# Désactive l'assistant KDE générique en anglais au profit du Tour de bienvenue Codebyr.
+wizardFinished=true
+
 [QuickSettings]
 enabledQuickSettings=org.kde.plasma.quicksetting.wifi,org.kde.plasma.quicksetting.mobiledata,org.kde.plasma.quicksetting.bluetooth,org.kde.plasma.quicksetting.flashlight,org.kde.plasma.quicksetting.airplanemode,org.codebyr.mobile.quicksetting.micro,org.codebyr.mobile.quicksetting.espaces,org.codebyr.mobile.quicksetting.jetable,org.codebyr.mobile.quicksetting.invite,org.kde.plasma.quicksetting.screenrotation,org.kde.plasma.quicksetting.nightcolor

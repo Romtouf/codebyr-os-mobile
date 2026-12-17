@@ -75,11 +75,11 @@ Kirigami.ApplicationWindow {
                 Rectangle {
                     id: carte
                     anchors.fill: parent
-                    radius: 18
-                    color: "#161B22"
+                    radius: 22
+                    color: "#111D24"
                     border.width: 3
                     border.color: /^#[0-9A-Fa-f]{6}$/.test(modelData.couleur || "")
-                        ? modelData.couleur : "#484F58"
+                        ? modelData.couleur : "#223540"
 
                     // Glissement vers le haut pour fermer l'Espace (geste Android).
                     DragHandler {
@@ -101,7 +101,7 @@ Kirigami.ApplicationWindow {
 
                         Rectangle {
                             Layout.fillWidth: true
-                            height: 40
+                            Layout.preferredHeight: 40
                             radius: 10
                             color: /^#[0-9A-Fa-f]{6}$/.test(modelData.couleur || "")
                                 ? modelData.couleur : "#484F58"
@@ -130,7 +130,7 @@ Kirigami.ApplicationWindow {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             wrapMode: Text.WordWrap
-                            color: "#C9D1D9"
+                            color: "#93A6B0"
                             text: fenetre.textes.glisser_fermer || "Glisser vers le haut pour fermer l'Espace"
                         }
 

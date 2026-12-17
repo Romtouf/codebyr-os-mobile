@@ -9,7 +9,7 @@
     "disposition": "azerty",
     "secondaires": ["en"]
   },
-  "fond_ecran": "/usr/share/backgrounds/codebyr/codebyr-sombre.svg",
+  "fond_ecran": "/usr/share/backgrounds/codebyr/codebyr-mobile-sombre.svg",
   "dock_bas": [
     "org.kde.plasma.dialer.desktop",
     "org.kde.spacebar.desktop",

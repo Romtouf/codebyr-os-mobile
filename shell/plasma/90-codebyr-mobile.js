@@ -1,8 +1,9 @@
 // Codebyr OS Mobile — script d'initialisation Plasma Mobile (ergonomie Android).
 // Installé dans /usr/share/plasma/shells/org.kde.plasma.mobileshell/contents/updates/
-// Applique le fond d'écran Codebyr et insère le bandeau d'Espace dans le panneau haut.
+// Applique le fond d'écran vertical Codebyr, règle Folio façon Android et insère
+// le bandeau d'Espace dans le panneau haut.
 
-const FOND_CODEBYR = "/usr/share/backgrounds/codebyr/codebyr-sombre.svg";
+const FOND_CODEBYR = "/usr/share/backgrounds/codebyr/codebyr-mobile-sombre.svg";
 
 const bureaux = desktops();
 for (let i = 0; i < bureaux.length; i++) {
@@ -11,6 +12,12 @@ for (let i = 0; i < bureaux.length; i++) {
     bureau.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
     bureau.writeConfig("Image", FOND_CODEBYR);
     bureau.writeConfig("FillMode", 2);
+
+    bureau.currentConfigGroup = ["General"];
+    bureau.writeConfig("showFavoritesBarBackground", true);
+    bureau.writeConfig("showFavoritesAppLabels", false);
+    bureau.writeConfig("showPagesAppLabels", true);
+    bureau.writeConfig("showWallpaperBlur", true);
 }
 
 const panneaux = panels();
