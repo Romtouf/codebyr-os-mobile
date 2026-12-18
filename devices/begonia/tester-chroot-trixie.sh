@@ -69,9 +69,30 @@ fi
 printf '\n==> 1. Vérification du backend halium-mediatek et des capacités noyau\n'
 chroot "$CHROOT_DIR" /usr/bin/codebyr-space isolation
 
-printf '\n==> 2. Sonde réelle verifier-isolation (vérifie zéro fuite Mali/ION/Binder)\n'
+printf '\n==> 2. Sonde réelle verifier-isolation via pivot_root (évite current_chrooted() sur userns)\n'
 ECHEC=0
-chroot "$CHROOT_DIR" /usr/bin/codebyr-space verifier-isolation || ECHEC=1
+if command -v unshare >/dev/null 2>&1 && command -v pivot_root >/dev/null 2>&1; then
+	unshare --mount -- sh -eu -c '
+		C="$1"
+		mount --make-rprivate /
+		mount --bind "$C" "$C"
+		mount -t proc proc "$C/proc"
+		mount --rbind /sys "$C/sys"
+		mount --bind /dev "$C/dev"
+		mount --bind /dev/pts "$C/dev/pts"
+		mount -t tmpfs tmpfs "$C/run"
+		mkdir -p "$C/run/user/1000" "$C/.oldroot"
+		chown 1000:1000 "$C/run/user/1000"
+		chmod 700 "$C/run/user/1000"
+		cd "$C"
+		pivot_root . .oldroot
+		umount -l /.oldroot 2>/dev/null || true
+		rmdir /.oldroot 2>/dev/null || true
+		exec su -s /bin/sh mobile -c "XDG_RUNTIME_DIR=/run/user/1000 /usr/bin/codebyr-space verifier-isolation"
+	' _ "$CHROOT_DIR" || ECHEC=1
+else
+	chroot "$CHROOT_DIR" /usr/bin/codebyr-space verifier-isolation || ECHEC=1
+fi
 
 printf '\n==> 3. Test seccomp aarch64 Halium (blocage ioctl Binder sous halium-sans-gpu)\n'
 chroot "$CHROOT_DIR" /usr/bin/python3 -B /usr/share/codebyr/filtre_syscalls.py \

@@ -215,6 +215,28 @@ class SondeIsolation(unittest.TestCase):
         # Un socket peut exister sans être joignable — et inversement, tester la
         # seule présence du fichier donnerait un faux sentiment de sécurité.
         self.assertIn("s.connect(chemin)", bac_a_sable.SONDE)
+        self.assertIn("ip6tnl0", bac_a_sable.SONDE)
+
+    def test_noyau_linux_4_x_enveloppe_unshare_pid_sans_relacher_isolation(self):
+        self.assertTrue(bac_a_sable.noyau_unshare_pid_externe("4.14.141-g4c74d0e84"))
+        self.assertTrue(bac_a_sable.noyau_unshare_pid_externe("4.19.152"))
+        self.assertFalse(bac_a_sable.noyau_unshare_pid_externe("5.4.210"))
+        self.assertFalse(bac_a_sable.noyau_unshare_pid_externe("6.12.117+deb13-arm64"))
+
+        env = {"XDG_RUNTIME_DIR": "/run/user/1000"}
+        argv = bac_a_sable.wrap_bwrap(
+            "/tmp/espace-home", ["firefox"], env,
+            renforce=True, hors_ligne=True, audio=False, gpu=False,
+            unshare_pid_externe=True,
+        )
+        self.assertEqual(argv[:6], ["unshare", "--user", "--map-current-user", "--pid", "--fork", "--mount-proc"])
+        self.assertEqual(argv[6], "bwrap")
+        self.assertNotIn("--unshare-pid", argv)
+        self.assertNotIn("--unshare-user", argv)
+        self.assertIn("--unshare-net", argv)
+        self.assertIn("--cap-drop", argv)
+        self.assertIn("--new-session", argv)
+        self.assertIn("/usr/share/codebyr/filtre_syscalls.py", argv)
 
 
 if __name__ == "__main__":

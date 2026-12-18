@@ -20,9 +20,36 @@ import sockets_abstraites
 from traduction import _
 
 
+_UNSHARE_PID_EXTERNE = None
+
+
+def noyau_unshare_pid_externe(version=None):
+    """Vrai sur les noyaux Linux < 5.0 (ex. Halium Android 4.14) où
+    « bwrap --unshare-pid --proc /proc » renvoie EBUSY. Le namespace PID et
+    /proc sont alors créés en amont par « unshare --pid --fork --mount-proc »,
+    sans jamais relâcher l'isolation."""
+    if version is None:
+        global _UNSHARE_PID_EXTERNE
+        if _UNSHARE_PID_EXTERNE is not None:
+            return _UNSHARE_PID_EXTERNE
+        if not hasattr(os, "uname"):
+            _UNSHARE_PID_EXTERNE = False
+            return False
+        version = os.uname().release
+        res = noyau_unshare_pid_externe(version) and bool(shutil.which("unshare"))
+        _UNSHARE_PID_EXTERNE = res
+        return res
+    try:
+        majeur = int(str(version).split(".", 1)[0])
+    except (ValueError, IndexError):
+        return False
+    return 0 < majeur < 5
+
+
 def wrap_bwrap(home, cmd, env, renforce=False, hors_ligne=False, audio=True,
                envoi=None, filtre=None, gpu=True, notifications=None,
-               runtime_espace=None, chez=None, profil=None):
+               runtime_espace=None, chez=None, profil=None,
+               unshare_pid_externe=None):
     """Enveloppe avec bubblewrap : dossier personnel isolé, /tmp isolé,
     affichage (et éventuellement son) partagés. Repli géré par l'appelant si
     bwrap échoue.
@@ -106,6 +133,8 @@ def wrap_bwrap(home, cmd, env, renforce=False, hors_ligne=False, audio=True,
     affichage = os.path.basename(env.get("WAYLAND_DISPLAY") or "wayland-0")
     if not comptes.affichage_valide(affichage):
         affichage = "wayland-0"
+    if unshare_pid_externe is None:
+        unshare_pid_externe = noyau_unshare_pid_externe()
     bwrap = [
         "bwrap",
         "--ro-bind", "/usr", "/usr",
@@ -124,7 +153,11 @@ def wrap_bwrap(home, cmd, env, renforce=False, hors_ligne=False, audio=True,
         "--ro-bind-try", depuis + "/" + affichage, runtime + "/" + affichage,
         "--ro-bind-try", "/sys/dev/char", "/sys/dev/char",
         "--ro-bind-try", "/sys/devices", "/sys/devices",
-        "--unshare-pid", "--unshare-uts", "--unshare-ipc",
+    ]
+    if not unshare_pid_externe:
+        bwrap += ["--unshare-pid"]
+    bwrap += [
+        "--unshare-uts", "--unshare-ipc",
         "--die-with-parent",
         "--setenv", "HOME", chez,
         # On démarre DANS le dossier de l'Espace. Sans cela, l'application
@@ -157,6 +190,8 @@ def wrap_bwrap(home, cmd, env, renforce=False, hors_ligne=False, audio=True,
             bwrap += ["--dev-bind-try", chemin_gpu, chemin_gpu]
     if audio and not hors_ligne:
         bwrap += ["--ro-bind-try", depuis + "/pipewire-0", runtime + "/pipewire-0"]
+        if profil_plateforme.get("type") == "halium":
+            bwrap += ["--ro-bind-try", depuis + "/pulse/native", runtime + "/pulse/native"]
     if runtime_espace:
         # L'environnement hérité désigne encore le dossier du bureau : le
         # laisser ferait chercher les sockets là où cet Espace n'a aucun droit,
@@ -176,8 +211,9 @@ def wrap_bwrap(home, cmd, env, renforce=False, hors_ligne=False, audio=True,
         bwrap += ["--unshare-net"]
     if renforce:
         # Blindage : bac à sable utilisateur, zéro privilège, session neuve.
-        bwrap += ["--unshare-user", "--unshare-cgroup-try",
-                  "--new-session", "--cap-drop", "ALL"]
+        if not unshare_pid_externe:
+            bwrap += ["--unshare-user"]
+        bwrap += ["--unshare-cgroup-try", "--new-session", "--cap-drop", "ALL"]
     if renforce:
         profil_seccomp = plateforme.profil_seccomp(gpu=gpu, profil=profil_plateforme)
         if profil_seccomp == "mainline":
@@ -192,7 +228,9 @@ def wrap_bwrap(home, cmd, env, renforce=False, hors_ligne=False, audio=True,
         # derrière le filtre), l'Espace a son propre espace de noms réseau :
         # il ne voit déjà aucune socket abstraite de l'hôte.
         cmd = ["python3", "-I", "/usr/share/codebyr/sockets_abstraites.py", "--"] + cmd
-    return bwrap + ["--"] + cmd
+    prefixe = (["unshare", "--user", "--map-current-user", "--pid", "--fork", "--mount-proc"]
+               if unshare_pid_externe else [])
+    return prefixe + bwrap + ["--"] + cmd
 
 
 _SCOPE_DISPO = None
@@ -357,13 +395,15 @@ mesures = {
     "systemd_user": joignable(os.path.join(runtime, "systemd", "private")) if runtime else False,
     "bus_systeme": joignable("/run/dbus/system_bus_socket"),
     "x11": x11_joignable(),
-    "son": os.path.exists(os.path.join(runtime, "pipewire-0")) if runtime else False,
+    "son": (os.path.exists(os.path.join(runtime, "pipewire-0"))
+            or os.path.exists(os.path.join(runtime, "pulse", "native"))) if runtime else False,
     "gpu": any(os.path.exists(c) for c in sondes_gpu),
 }
 try:
+    _tunnels_noyau = {"lo", "sit0", "ip6tnl0", "ip_vti0", "ip6_vti0", "tunl0", "gre0", "gretap0", "ip6gre0", "erspan0"}
     with open("/proc/net/dev", encoding="utf-8") as f:
         interfaces = [l.split(":")[0].strip() for l in f if ":" in l]
-    mesures["reseau"] = any(i and i != "lo" for i in interfaces)
+    mesures["reseau"] = any(i and i not in _tunnels_noyau for i in interfaces)
 except OSError:
     mesures["reseau"] = False
 try:

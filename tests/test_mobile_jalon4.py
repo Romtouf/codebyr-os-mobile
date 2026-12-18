@@ -276,6 +276,7 @@ class TestBackendHaliumMediatekEtBegonia(unittest.TestCase):
         pref = (RACINE / "backends" / "halium-mediatek" / "apt-halium.pref").read_text(encoding="utf-8")
         self.assertIn("Pin: release o=Droidian", pref)
         self.assertIn("Pin-Priority: 100", pref)
+        self.assertIn("Package: bubblewrap\nPin: release n=bookworm\nPin-Priority: 1001", pref)
         hal_pkgs = (RACINE / "backends" / "halium-mediatek" / "halium-packages.list").read_text(encoding="utf-8")
         for requis in ("lxc-android", "libhybris", "libqt6gui6-gles", "phoc", "ofono-binder-plugin", "ofono2mm", "bluebinder"):
             self.assertIn(requis, hal_pkgs)

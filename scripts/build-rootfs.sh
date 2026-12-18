@@ -154,13 +154,15 @@ EOF
 chroot "$ROOT" /bin/sh -c 'dpkg --force-depends -i /tmp/codebyr-debs/codebyr-backend-*.deb /tmp/codebyr-debs/codebyr-mobile-core_*.deb /tmp/codebyr-debs/codebyr-mobile-shell_*.deb'
 rm -rf "$ROOT/tmp/codebyr-debs"
 
-# 4b. Superposition Halium / libhybris vérifiée GPG (avec épinglage strict glibc 2.41).
+# 4b. Superposition Halium / libhybris vérifiée GPG (épinglage glibc 2.41 + bubblewrap bookworm pour Linux 4.14–5.4).
 if [ "$BACKEND_TYPE" = "halium" ] && [ -n "$HALIUM_REPO" ] && [ -n "$HALIUM_PKGS" ]; then
 	mkdir -p "$ROOT/etc/apt/sources.list.d"
 	if [ -f "$ROOT/usr/share/keyrings/codebyr-droidian.gpg" ]; then
 		printf 'deb [arch=arm64 signed-by=/usr/share/keyrings/codebyr-droidian.gpg] %s %s main\n' \
 			"$HALIUM_REPO" "$HALIUM_SUITE" > "$ROOT/etc/apt/sources.list.d/codebyr-halium.list"
-		chroot "$ROOT" /bin/sh -c "DEBIAN_FRONTEND=noninteractive apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends --allow-downgrades $HALIUM_PKGS"
+		printf 'deb [arch=arm64 signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] https://deb.debian.org/debian bookworm main\n' \
+			> "$ROOT/etc/apt/sources.list.d/codebyr-halium-compat.list"
+		chroot "$ROOT" /bin/sh -c "DEBIAN_FRONTEND=noninteractive apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends --allow-downgrades bubblewrap $HALIUM_PKGS"
 		chroot "$ROOT" /bin/sh -c 'for svc in lxc@android.service ofono.service ofono2mm.service bluebinder.service hybris-usb.service; do systemctl enable "$svc" >/dev/null 2>&1 || true; done'
 	else
 		echo "ERREUR : trousseau GPG /usr/share/keyrings/codebyr-droidian.gpg absent." >&2
