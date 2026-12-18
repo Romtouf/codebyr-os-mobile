@@ -114,10 +114,14 @@ DEB_CORE="$REPO/packaging/dist/codebyr-mobile-core_${VERSION}_arm64.deb"
 DEB_SHELL="$REPO/packaging/dist/codebyr-mobile-shell_${VERSION}_arm64.deb"
 DEB_BACKEND="$REPO/packaging/dist/codebyr-backend-${BACKEND}_${VERSION}_arm64.deb"
 DEB_BWRAP_HALIUM=""
+DIR_HYBRIS_HALIUM=""
 if [ "$BACKEND_TYPE" = "halium" ]; then
 	CODEBYR_REPO="$REPO" bash "$REPO/packaging/build-bubblewrap-halium.sh"
 	DEB_BWRAP_HALIUM="$(ls -1 "$REPO/packaging/dist"/bubblewrap_*+codebyrhalium*_arm64.deb 2>/dev/null | tail -n 1)"
 	[ -f "$DEB_BWRAP_HALIUM" ] || { echo "ERREUR : paquet bubblewrap Halium absent." >&2; exit 1; }
+	CODEBYR_REPO="$REPO" bash "$REPO/packaging/build-libhybris-halium.sh"
+	DIR_HYBRIS_HALIUM="$REPO/packaging/dist/libhybris-trixie"
+	ls "$DIR_HYBRIS_HALIUM"/libhybris-common1_*+codebyrtrixie*_arm64.deb >/dev/null 2>&1 || { echo "ERREUR : paquets libhybris (q.so) absents." >&2; exit 1; }
 fi
 
 for deb in "$DEB_CORE" "$DEB_SHELL" "$DEB_BACKEND"; do
@@ -161,21 +165,24 @@ chroot "$ROOT" /bin/sh -c 'dpkg --force-depends -i /tmp/codebyr-debs/codebyr-bac
 if [ "$BACKEND_TYPE" = "halium" ] && ls "$ROOT"/tmp/codebyr-debs/bubblewrap_*+codebyrhalium*_arm64.deb >/dev/null 2>&1; then
 	chroot "$ROOT" /bin/sh -c 'dpkg -i /tmp/codebyr-debs/bubblewrap_*+codebyrhalium*_arm64.deb'
 fi
-rm -rf "$ROOT/tmp/codebyr-debs"
 
-# 4b. Superposition Halium / libhybris vérifiée GPG (épinglage glibc 2.41).
+# 4b. Superposition Halium / libhybris vérifiée GPG (linker Android 10 q.so + glibc 2.41).
 if [ "$BACKEND_TYPE" = "halium" ] && [ -n "$HALIUM_REPO" ] && [ -n "$HALIUM_PKGS" ]; then
 	mkdir -p "$ROOT/etc/apt/sources.list.d"
 	if [ -f "$ROOT/usr/share/keyrings/codebyr-droidian.gpg" ]; then
 		printf 'deb [arch=arm64 signed-by=/usr/share/keyrings/codebyr-droidian.gpg] %s %s main\n' \
 			"$HALIUM_REPO" "$HALIUM_SUITE" > "$ROOT/etc/apt/sources.list.d/codebyr-halium.list"
-		chroot "$ROOT" /bin/sh -c "DEBIAN_FRONTEND=noninteractive apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends $HALIUM_PKGS"
+		if [ -d "$ROOT/tmp/codebyr-debs/libhybris" ]; then
+			chroot "$ROOT" /bin/sh -c 'dpkg --force-depends -i /tmp/codebyr-debs/libhybris/*.deb'
+		fi
+		chroot "$ROOT" /bin/sh -c "DEBIAN_FRONTEND=noninteractive apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends -f $HALIUM_PKGS"
 		chroot "$ROOT" /bin/sh -c 'for svc in lxc@android.service ofono.service ofono2mm.service bluebinder.service hybris-usb.service; do systemctl enable "$svc" >/dev/null 2>&1 || true; done'
 	else
 		echo "ERREUR : trousseau GPG /usr/share/keyrings/codebyr-droidian.gpg absent." >&2
 		exit 1
 	fi
 fi
+rm -rf "$ROOT/tmp/codebyr-debs"
 
 # 5. Pare-feu nftables Codebyr par défaut.
 if [ -f "$ROOT/usr/share/codebyr/nftables.conf" ]; then
@@ -243,6 +250,9 @@ Type=Application
 DesktopNames=KDE
 EOF
 		cat > "$ROOT/etc/sddm.conf.d/20-codebyr-halium.conf" <<'EOF'
+[General]
+GreeterEnvironment=QT_WAYLAND_SHELL_INTEGRATION=layer-shell,QT_IM_MODULE=qtvirtualkeyboard,EGL_PLATFORM=wayland,HYBRIS_EGLPLATFORM=wayland,QT_QPA_PLATFORM=wayland
+
 [Wayland]
 CompositorCommand=/usr/lib/codebyr/session-halium-wayland --greeter
 
@@ -321,6 +331,10 @@ mkdir -p "$WORK/codebyr-debs" "$WORK/device-overlay"
 cp "$DEB_CORE" "$DEB_SHELL" "$DEB_BACKEND" "$WORK/codebyr-debs/"
 if [ -n "$DEB_BWRAP_HALIUM" ] && [ -f "$DEB_BWRAP_HALIUM" ]; then
 	cp "$DEB_BWRAP_HALIUM" "$WORK/codebyr-debs/"
+fi
+if [ -n "$DIR_HYBRIS_HALIUM" ] && [ -d "$DIR_HYBRIS_HALIUM" ]; then
+	mkdir -p "$WORK/codebyr-debs/libhybris"
+	cp "$DIR_HYBRIS_HALIUM"/*.deb "$WORK/codebyr-debs/libhybris/"
 fi
 if [ -d "$DEVICE_DIR/overlay" ]; then
 	cp -a "$DEVICE_DIR/overlay/." "$WORK/device-overlay/"

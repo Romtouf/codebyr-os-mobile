@@ -5,8 +5,12 @@ Package: *
 Pin: release o=Droidian
 Pin-Priority: 100
 
-Package: libhybris libhybris-common1 libhybris-utils libandroid-properties1 libhardware2 libmedia1
-Pin: version 0.0.5.53-1+droidian0+z6*
+Package: libhybris-common1
+Pin: version *+codebyrtrixie*
+Pin-Priority: 1001
+
+Package: libhybris libhybris-utils libandroid-properties1 libhardware2 libmedia1
+Pin: version 0.0.5.53-1+droidian1*
 Pin-Priority: 1001
 
 Package: ofono

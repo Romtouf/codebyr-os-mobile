@@ -516,3 +516,15 @@ et sans aucune dépendance matérielle en dur dans `usr/share/codebyr/`,
   l'initialisation NVRAM Android (`vendor.mtk.nvram.ready=1`). Cette logique reste
   strictement confinée dans `devices/begonia/overlay/` (service `codebyr-begonia-wifi.service`),
   jamais dans `core/` ni `shell/`.
+- **Linker Android 10 (`q.so`) et `EGL_PLATFORM=hwcomposer` pour `phoc`**
+  (`packaging/build-libhybris-halium.sh`, `backends/halium-*/session-halium-wayland.sh`) :
+  au premier démarrage réel sur `begonia` (Android 10 Q, relocations `DT_ANDROID_RELR`
+  `0x6fffe000`), la version `libhybris 0.0.5.53-1+droidian0+z6` (sans `q.so`) faisait
+  planter (`SIGSEGV`) `waitforservice`, `setprop`, `bluebinder` et `phoc`. La version
+  `0.0.5.53-1+droidian1` livre `q.so` sans aucun symbole `GLIBC > 2.38` ni `GLIBC_PRIVATE`
+  (seuls les linkers historiques Android 6/7 `mm.so`/`n.so` imposaient `libc6 >> 2.42`).
+  `build-libhybris-halium.sh` vérifie l'ABI par `readelf` et assemble un paquet
+  `libhybris-common1` natif `glibc 2.41` (`q.so` + `o.so` de `droidian1`, `mm.so` + `n.so`
+  de `z6`). De plus, `phoc` reçoit `EGL_PLATFORM=hwcomposer` / `HYBRIS_EGLPLATFORM=hwcomposer`
+  en tant que compositeur parent, tandis que `EGL_PLATFORM=wayland` n'est activé que
+  pour le greeter et la session imbriquée `kwin_wayland`.

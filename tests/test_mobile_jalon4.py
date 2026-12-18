@@ -280,9 +280,13 @@ class TestBackendHaliumMediatekEtBegonia(unittest.TestCase):
         self.assertIn("Pin: release o=Droidian", pref)
         self.assertIn("Pin-Priority: 100", pref)
         self.assertIn("Package: bubblewrap\nPin: version *+codebyrhalium*\nPin-Priority: 1001", pref)
+        self.assertIn("Package: libhybris-common1\nPin: version *+codebyrtrixie*\nPin-Priority: 1001", pref)
         bwrap_sh = (RACINE / "packaging" / "build-bubblewrap-halium.sh").read_text(encoding="utf-8")
         self.assertIn("-Dassume_kernel=4.14.0", bwrap_sh)
         self.assertIn("0.12.0-1~deb13u1", bwrap_sh)
+        hyb_sh = (RACINE / "packaging" / "build-libhybris-halium.sh").read_text(encoding="utf-8")
+        self.assertIn("linker/q.so", hyb_sh)
+        self.assertIn("EGL_PLATFORM=hwcomposer", sess)
         hal_pkgs = (RACINE / "backends" / "halium-mediatek" / "halium-packages.list").read_text(encoding="utf-8")
         for requis in ("lxc-android", "libhybris", "libqt6gui6-gles", "phoc", "ofono-binder-plugin", "ofono2mm", "bluebinder"):
             self.assertIn(requis, hal_pkgs)
