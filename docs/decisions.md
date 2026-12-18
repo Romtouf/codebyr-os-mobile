@@ -478,3 +478,41 @@ et sans aucune dépendance matérielle en dur dans `usr/share/codebyr/`,
   5. **RAM et veille (*suspend-to-RAM*)** : `zram` (`zstd` 50 %) + cgroups
      `memory`/`pids`/`freezer` pour tenir 6 à 8 Go de RAM sans dégrader
      l'isolation ni la veille profonde.
+
+## Codebyr OS Mobile — enseignements matériels réels sur Redmi Note 8 Pro (`begonia`, Linux 4.14.141)
+
+- **`bubblewrap 0.12.0` recompilé avec `-Dassume_kernel=4.14.0`** (`packaging/build-bubblewrap-halium.sh`) :
+  Debian `trixie` compile `bubblewrap 0.12.0-1~deb13u1` avec `-Dassume_kernel=5.10.0`,
+  qui exige `openat2()` (Linux >= 5.6) et renvoie `ENOSYS` sur les noyaux Halium 4.14.
+  Un repli sur `bubblewrap 0.8.0` (`bookworm`) désinstallait `flatpak 1.16` et
+  `plasma-discover-backend-flatpak` tout en perdant les correctifs `GHSA-pxhw-h44j-8pfx`
+  et `CVE-2026-41163`. Recompiler les sources officielles Debian `trixie-security`
+  `0.12.0-1~deb13u1` avec l'option Meson officielle `-Dassume_kernel=4.14.0`
+  (avec durcissement PIE/RELRO/BINDNOW et `safe_openat.c`) conserve l'intégralité
+  des correctifs 0.12.0 et la parité Flatpak/Discover sur Linux 4.14.
+- **Contournement propre du montage `/proc` sous noyau `< 5.0`** (`bac_a_sable.py`) :
+  sur Linux 4.14, `bwrap --unshare-pid --proc /proc` échoue par `EBUSY` sur la
+  visibilité de `/proc` depuis un espace de noms utilisateur non privilégié.
+  Uniquement lorsque `uname -r < 5.0`, `bac_a_sable.py` délègue l'espace de noms
+  utilisateur + PID à `unshare --user --map-current-user --pid --fork --mount-proc`
+  en amont de `bwrap`, sans aucun relâchement d'isolation ni changement sur Linux `>= 5.0`.
+- **Pont Wayland `phoc` hwcomposer sans collision de socket ni double `kwin_wayland`**
+  (`backends/halium-*/session-halium-wayland.sh`) :
+  sur Halium (sans KMS `/dev/dri/card0`), SDDM lance son écran de connexion via
+  `session-halium-wayland --greeter` (`phoc` hwcomposer, compte `sddm` membre de
+  `aid_graphics` et `aid_input`). La session utilisateur démarre `phoc` dans un
+  sous-dossier runtime privé `$XDG_RUNTIME_DIR/codebyr-hwc`, puis exécute
+  `codebyr-mobile-session` (`startplasma-wayland`) imbriqué afin qu'un unique
+  `kwin_wayland` (sans `Xwayland`) publie la socket canonique `$XDG_RUNTIME_DIR/wayland-0`.
+- **Amorçage réversible sans toucher au volume Ubuntu Touch** (`devices/begonia/preparer-boot-halium.py`) :
+  la partition `boot` UBports 24.04 de `begonia` (Android boot v2 avec noyau, DTB
+  et deux archives CPIO dont LVM `ubports`) force `_syspart=/dev/ubports/rootfs`.
+  Ajouter une troisième archive CPIO minimale ne surchargeant que `scripts/halium`
+  permet de démarrer `/userdata/rootfs.img` s'il est présent et de retomber
+  automatiquement sur Ubuntu Touch sinon, sans altérer ni le noyau, ni le DTB, ni
+  les volumes LVM existants.
+- **Activation Wi-Fi MediaTek MT6785 isolée dans le profil appareil** (`devices/begonia/overlay/`) :
+  le contrôleur Wi-Fi `begonia` exige l'écriture de `S` dans `/dev/wmtWifi` après
+  l'initialisation NVRAM Android (`vendor.mtk.nvram.ready=1`). Cette logique reste
+  strictement confinée dans `devices/begonia/overlay/` (service `codebyr-begonia-wifi.service`),
+  jamais dans `core/` ni `shell/`.
