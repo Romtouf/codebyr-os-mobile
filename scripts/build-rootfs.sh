@@ -113,6 +113,12 @@ VERSION="$(tr -d ' \t\r\n' < "$REPO/VERSION")"
 DEB_CORE="$REPO/packaging/dist/codebyr-mobile-core_${VERSION}_arm64.deb"
 DEB_SHELL="$REPO/packaging/dist/codebyr-mobile-shell_${VERSION}_arm64.deb"
 DEB_BACKEND="$REPO/packaging/dist/codebyr-backend-${BACKEND}_${VERSION}_arm64.deb"
+DEB_BWRAP_HALIUM=""
+if [ "$BACKEND_TYPE" = "halium" ]; then
+	CODEBYR_REPO="$REPO" bash "$REPO/packaging/build-bubblewrap-halium.sh"
+	DEB_BWRAP_HALIUM="$(ls -1 "$REPO/packaging/dist"/bubblewrap_*+codebyrhalium*_arm64.deb 2>/dev/null | tail -n 1)"
+	[ -f "$DEB_BWRAP_HALIUM" ] || { echo "ERREUR : paquet bubblewrap Halium absent." >&2; exit 1; }
+fi
 
 for deb in "$DEB_CORE" "$DEB_SHELL" "$DEB_BACKEND"; do
 	[ -f "$deb" ] || { echo "ERREUR : paquet absent ($deb)." >&2; exit 1; }
@@ -150,19 +156,20 @@ cat > "$ROOT/etc/hosts" <<'EOF'
 ::1		localhost ip6-localhost ip6-loopback
 EOF
 
-# 4. Installation des paquets Codebyr Mobile (.deb arm64).
+# 4. Installation des paquets Codebyr Mobile (.deb arm64) et, sur Halium, bubblewrap 0.12.0 (-Dassume_kernel=4.14.0).
 chroot "$ROOT" /bin/sh -c 'dpkg --force-depends -i /tmp/codebyr-debs/codebyr-backend-*.deb /tmp/codebyr-debs/codebyr-mobile-core_*.deb /tmp/codebyr-debs/codebyr-mobile-shell_*.deb'
+if [ "$BACKEND_TYPE" = "halium" ] && ls "$ROOT"/tmp/codebyr-debs/bubblewrap_*+codebyrhalium*_arm64.deb >/dev/null 2>&1; then
+	chroot "$ROOT" /bin/sh -c 'dpkg -i /tmp/codebyr-debs/bubblewrap_*+codebyrhalium*_arm64.deb'
+fi
 rm -rf "$ROOT/tmp/codebyr-debs"
 
-# 4b. Superposition Halium / libhybris vérifiée GPG (épinglage glibc 2.41 + bubblewrap bookworm pour Linux 4.14–5.4).
+# 4b. Superposition Halium / libhybris vérifiée GPG (épinglage glibc 2.41).
 if [ "$BACKEND_TYPE" = "halium" ] && [ -n "$HALIUM_REPO" ] && [ -n "$HALIUM_PKGS" ]; then
 	mkdir -p "$ROOT/etc/apt/sources.list.d"
 	if [ -f "$ROOT/usr/share/keyrings/codebyr-droidian.gpg" ]; then
 		printf 'deb [arch=arm64 signed-by=/usr/share/keyrings/codebyr-droidian.gpg] %s %s main\n' \
 			"$HALIUM_REPO" "$HALIUM_SUITE" > "$ROOT/etc/apt/sources.list.d/codebyr-halium.list"
-		printf 'deb [arch=arm64 signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] https://deb.debian.org/debian bookworm main\n' \
-			> "$ROOT/etc/apt/sources.list.d/codebyr-halium-compat.list"
-		chroot "$ROOT" /bin/sh -c "DEBIAN_FRONTEND=noninteractive apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends --allow-downgrades bubblewrap $HALIUM_PKGS"
+		chroot "$ROOT" /bin/sh -c "DEBIAN_FRONTEND=noninteractive apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends $HALIUM_PKGS"
 		chroot "$ROOT" /bin/sh -c 'for svc in lxc@android.service ofono.service ofono2mm.service bluebinder.service hybris-usb.service; do systemctl enable "$svc" >/dev/null 2>&1 || true; done'
 	else
 		echo "ERREUR : trousseau GPG /usr/share/keyrings/codebyr-droidian.gpg absent." >&2
@@ -208,14 +215,25 @@ fi
 # 8b. Intégration spécifique Halium (groupes noyau Android, points de montage, session hwcomposer).
 if [ "$BACKEND_TYPE" = "halium" ]; then
 	chroot "$ROOT" systemd-sysusers >/dev/null 2>&1 || true
-	for grp in aid_inet aid_graphics; do
+	for grp in aid_inet aid_graphics aid_input; do
 		if chroot "$ROOT" getent group "$grp" >/dev/null 2>&1; then
 			chroot "$ROOT" usermod -aG "$grp" mobile || true
 		fi
 	done
-	mkdir -p "$ROOT/android" "$ROOT/vendor" "$ROOT/userdata" "$ROOT/var/lib/lxc/android"
+	if chroot "$ROOT" id sddm >/dev/null 2>&1; then
+		for grp in aid_graphics aid_input video render input; do
+			if chroot "$ROOT" getent group "$grp" >/dev/null 2>&1; then
+				chroot "$ROOT" usermod -aG "$grp" sddm || true
+			fi
+		done
+	fi
+	mkdir -p "$ROOT/android" "$ROOT/vendor" "$ROOT/apex" "$ROOT/odm" "$ROOT/mnt" "$ROOT/userdata" "$ROOT/var/lib/lxc/android" "$ROOT/var/log/journal"
+	ln -snf /android/system "$ROOT/system"
+	ln -snf /android/firmware "$ROOT/firmware"
+	ln -snf /android/data "$ROOT/data"
+	: > "$ROOT/.writable_image"
 	if [ -x "$ROOT/usr/lib/codebyr/session-halium-wayland" ]; then
-		mkdir -p "$ROOT/usr/share/wayland-sessions" "$ROOT/etc/sddm.conf.d"
+		mkdir -p "$ROOT/usr/share/wayland-sessions" "$ROOT/etc/sddm.conf.d" "$ROOT/etc/systemd/system/sddm.service.d"
 		cat > "$ROOT/usr/share/wayland-sessions/codebyr-halium-mobile.desktop" <<'EOF'
 [Desktop Entry]
 Name=Codebyr OS Mobile (Halium Wayland)
@@ -225,10 +243,33 @@ Type=Application
 DesktopNames=KDE
 EOF
 		cat > "$ROOT/etc/sddm.conf.d/20-codebyr-halium.conf" <<'EOF'
+[Wayland]
+CompositorCommand=/usr/lib/codebyr/session-halium-wayland --greeter
+
 [Autologin]
 Session=codebyr-halium-mobile.desktop
 EOF
+		cat > "$ROOT/etc/systemd/system/sddm.service.d/10-codebyr-halium.conf" <<'EOF'
+[Unit]
+After=lxc@android.service android-service@hwcomposer.service
+Wants=lxc@android.service android-service@hwcomposer.service
+EOF
 	fi
+fi
+
+# 8d. Superposition optionnelle spécifique à l'appareil (devices/<codename>/overlay/).
+if [ -d "$ROOT/tmp/device-overlay" ]; then
+	cp -a "$ROOT/tmp/device-overlay/." "$ROOT/"
+	rm -rf "$ROOT/tmp/device-overlay"
+	if [ -d "$ROOT/usr/libexec" ]; then
+		for f in "$ROOT/usr/libexec"/codebyr-*; do
+			[ -f "$f" ] && chmod 755 "$f"
+		done
+	fi
+	for unit in "$ROOT/etc/systemd/system"/codebyr-*.service; do
+		[ -f "$unit" ] || continue
+		chroot "$ROOT" systemctl enable "$(basename "$unit")" >/dev/null 2>&1 || true
+	done
 fi
 
 # 8c. Autologin du compte « mobile » uniquement sur la cible de test QEMU.
@@ -276,8 +317,14 @@ HOOK
 } > "$WORK/customize.sh"
 chmod 755 "$WORK/customize.sh"
 
-mkdir -p "$WORK/codebyr-debs"
+mkdir -p "$WORK/codebyr-debs" "$WORK/device-overlay"
 cp "$DEB_CORE" "$DEB_SHELL" "$DEB_BACKEND" "$WORK/codebyr-debs/"
+if [ -n "$DEB_BWRAP_HALIUM" ] && [ -f "$DEB_BWRAP_HALIUM" ]; then
+	cp "$DEB_BWRAP_HALIUM" "$WORK/codebyr-debs/"
+fi
+if [ -d "$DEVICE_DIR/overlay" ]; then
+	cp -a "$DEVICE_DIR/overlay/." "$WORK/device-overlay/"
+fi
 cp "$REPO/scripts/verifier-qemu.sh" "$WORK/codebyr-verifier-qemu"
 cp "$REPO/scripts/audit-materiel.sh" "$WORK/codebyr-audit-materiel"
 
@@ -292,7 +339,7 @@ mmdebstrap \
 	--aptopt='APT::Install-Recommends "false"' \
 	--aptopt='Acquire::Languages "none"' \
 	--include="$PAQUETS" \
-	--customize-hook="copy-in \"$WORK/codebyr-debs\" /tmp" \
+	--customize-hook="copy-in \"$WORK/codebyr-debs\" \"$WORK/device-overlay\" /tmp" \
 	--customize-hook="copy-in \"$WORK/codebyr-verifier-qemu\" \"$WORK/codebyr-audit-materiel\" \"$WORK/customize.sh\" /tmp" \
 	--customize-hook='sh "$1/tmp/customize.sh" "$1" && rm -f "$1/tmp/customize.sh"' \
 	"$SUITE" \

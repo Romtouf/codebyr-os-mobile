@@ -17,13 +17,11 @@ Package: phoc
 Pin: release o=Droidian
 Pin-Priority: 1001
 
-# Debian trixie livre bubblewrap 0.12.0 compilé pour Linux >= 5.6 (openat2),
-# qui échoue (ENOSYS) sur les noyaux Halium 4.14–5.4. Épinglage sur le paquet
-# officiel signé Debian bookworm (0.8.0-2+deb12u1, corrigé CVE-2024-42472).
-Package: *
-Pin: release n=bookworm
-Pin-Priority: 100
-
+# Debian trixie compile bubblewrap 0.12.0 avec -Dassume_kernel=5.10.0 (exigeant
+# openat2, ENOSYS sur noyaux Halium 4.14–5.4). Codebyr recompile les sources
+# officielles Debian trixie-security 0.12.0 avec -Dassume_kernel=4.14.0 afin de
+# conserver tous les correctifs 0.12.0 (GHSA-pxhw-h44j-8pfx, CVE-2026-41163) et
+# Flatpak 1.16. Cet épinglage empêche unattended-upgrades de l'écraser.
 Package: bubblewrap
-Pin: release n=bookworm
+Pin: version *+codebyrhalium*
 Pin-Priority: 1001

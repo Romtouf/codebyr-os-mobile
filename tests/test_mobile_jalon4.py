@@ -270,13 +270,19 @@ class TestBackendHaliumMediatekEtBegonia(unittest.TestCase):
         self.assertIn("kwin_wayland", sess)
         self.assertIn("--socket wayland-0", sess)
         self.assertIn("phoc-hwcomposer.ini", sess)
+        self.assertIn("--greeter", sess)
+        self.assertIn("--nested-kwin", sess)
+        self.assertIn("codebyr-hwc", sess)
         self.assertIn("exit 1", sess)
         phoc_ini = (RACINE / "backends" / "halium-mediatek" / "phoc-hwcomposer.ini").read_text(encoding="utf-8")
         self.assertIn("xwayland = false", phoc_ini)
         pref = (RACINE / "backends" / "halium-mediatek" / "apt-halium.pref").read_text(encoding="utf-8")
         self.assertIn("Pin: release o=Droidian", pref)
         self.assertIn("Pin-Priority: 100", pref)
-        self.assertIn("Package: bubblewrap\nPin: release n=bookworm\nPin-Priority: 1001", pref)
+        self.assertIn("Package: bubblewrap\nPin: version *+codebyrhalium*\nPin-Priority: 1001", pref)
+        bwrap_sh = (RACINE / "packaging" / "build-bubblewrap-halium.sh").read_text(encoding="utf-8")
+        self.assertIn("-Dassume_kernel=4.14.0", bwrap_sh)
+        self.assertIn("0.12.0-1~deb13u1", bwrap_sh)
         hal_pkgs = (RACINE / "backends" / "halium-mediatek" / "halium-packages.list").read_text(encoding="utf-8")
         for requis in ("lxc-android", "libhybris", "libqt6gui6-gles", "phoc", "ofono-binder-plugin", "ofono2mm", "bluebinder"):
             self.assertIn(requis, hal_pkgs)
@@ -327,7 +333,73 @@ class TestBackendHaliumMediatekEtBegonia(unittest.TestCase):
         bloc_halium = build_sh.split("# 8b.", 1)[1].split("# 9.", 1)[0]
         self.assertNotIn("invite", bloc_halium)
         self.assertIn("codebyr-halium-mobile.desktop", build_sh)
+        self.assertIn("CompositorCommand=/usr/lib/codebyr/session-halium-wayland --greeter", build_sh)
+        self.assertIn("device-overlay", build_sh)
         self.assertIn("codebyr-audit-materiel", build_sh)
+
+    def test_overlay_begonia_wifi_et_preparer_boot_halium(self):
+        import gzip
+        import struct
+        import tempfile
+
+        begonia = RACINE / "devices" / "begonia"
+        wifi_sh = (begonia / "overlay" / "usr" / "libexec" / "codebyr-begonia-wifi").read_text(encoding="utf-8")
+        self.assertIn("/dev/wmtWifi", wifi_sh)
+        self.assertIn("vendor.mtk.nvram.ready", wifi_sh)
+        wifi_svc = (begonia / "overlay" / "etc" / "systemd" / "system" / "codebyr-begonia-wifi.service").read_text(encoding="utf-8")
+        self.assertIn("After=lxc@android.service", wifi_svc)
+
+        spec = importlib.util.spec_from_file_location(
+            "preparer_boot_halium", begonia / "preparer-boot-halium.py"
+        )
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        # Construire une image Android boot v2 synthétique avec deux archives CPIO.
+        script_v1 = b"#!/bin/sh\necho old\n"
+        script_v2 = (
+            b"#!/bin/sh\n"
+            b"\tif [ -n \"$vg\" ] && [ -e \"/dev/$vg/rootfs\" ]; then\n"
+            b"\t\t_syspart=\"/dev/$vg/rootfs\"\n"
+            b"\tfi\n"
+        )
+        raw_cpio = (
+            mod.construire_archive_cpio_surcharge("scripts/halium", script_v1)
+            + mod.construire_archive_cpio_surcharge("scripts/halium", script_v2)
+        )
+        ramdisk = gzip.compress(raw_cpio)
+        kernel = b"KERN" * 256
+        dtb = b"DTB0" * 64
+        psize = 2048
+        hdr = bytearray(psize)
+        hdr[:8] = b"ANDROID!"
+        struct.pack_into(
+            "<10I", hdr, 8,
+            len(kernel), 0x40080000, len(ramdisk), 0x47c80000,
+            0, 0, 0, psize, 2, 0,
+        )
+        struct.pack_into("<IQIIQ", hdr, 1632, 0, 0, 1660, len(dtb), 0x4bc80000)
+
+        def pad(b):
+            return b + b"\x00" * (mod.aligner(len(b), psize) - len(b))
+
+        img = bytes(hdr) + pad(kernel) + pad(ramdisk) + pad(dtb)
+        with tempfile.TemporaryDirectory() as tmp:
+            entree = pathlib.Path(tmp) / "boot-in.img"
+            sortie = pathlib.Path(tmp) / "boot-out.img"
+            entree.write_bytes(img)
+            res = mod.preparer_boot(entree, sortie)
+            self.assertGreater(res["taille_octets"], psize)
+            verif = mod.analyser_entete_v2(sortie.read_bytes())
+            self.assertEqual(verif["kernel"], kernel)
+            self.assertEqual(verif["dtb"], dtb)
+            final_sh, _ = mod.extraire_dernier_fichier_cpio(
+                gzip.decompress(verif["ramdisk"]), "scripts/halium"
+            )
+            txt = final_sh.decode("utf-8")
+            self.assertIn("if [ -e /tmpmnt/rootfs.img ]; then", txt)
+            self.assertIn('_syspart=""', txt)
+            self.assertIn('elif [ -n "$vg" ] && [ -e "/dev/$vg/rootfs" ]; then', txt)
 
     def test_coeur_independant_du_materiel_begonia(self):
         dossiers = [

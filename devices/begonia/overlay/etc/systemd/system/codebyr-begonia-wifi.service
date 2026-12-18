@@ -1,0 +1,12 @@
+[Unit]
+Description=Codebyr OS Mobile — initialisation Wi-Fi MediaTek MT6785 (begonia)
+After=lxc@android.service NetworkManager.service
+Wants=lxc@android.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/codebyr-begonia-wifi
+
+[Install]
+WantedBy=multi-user.target

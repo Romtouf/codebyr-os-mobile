@@ -18,10 +18,28 @@ export HYBRIS_EGLPLATFORM=wayland
 export KWIN_DRM_NO_AMS=1
 export QT_WAYLAND_DISABLE_WINDOWDECORATION=1
 
+if [ "${1:-}" = "--greeter" ]; then
+	if [ -x /usr/bin/phoc ] && [ -f /etc/codebyr/phoc-hwcomposer.ini ]; then
+		export WLR_BACKENDS=hwcomposer
+		exec /usr/bin/phoc -C /etc/codebyr/phoc-hwcomposer.ini
+	fi
+	printf 'codebyr : phoc hwcomposer introuvable pour le greeter SDDM.\n' >&2
+	exit 1
+fi
+
+if [ "${1:-}" = "--nested-kwin" ]; then
+	export XDG_RUNTIME_DIR="${CODEBYR_ORIG_XDG:-$XDG_RUNTIME_DIR}"
+	export WAYLAND_DISPLAY="${CODEBYR_HWC_XDG}/${WAYLAND_DISPLAY:-wayland-0}"
+	if command -v systemctl >/dev/null 2>&1; then
+		systemctl --user import-environment WAYLAND_DISPLAY EGL_PLATFORM HYBRIS_EGLPLATFORM QT_QPA_PLATFORM 2>/dev/null || true
+	fi
+	exec /usr/bin/codebyr-mobile-session
+fi
+
 if [ -n "${HALIUM_PARENT_WAYLAND:-}" ] && [ -S "${XDG_RUNTIME_DIR:-}/$HALIUM_PARENT_WAYLAND" ]; then
 	export WAYLAND_DISPLAY="$HALIUM_PARENT_WAYLAND"
 	exec /usr/bin/dbus-run-session -- \
-		/usr/bin/kwin_wayland --socket wayland-0 --exit-with-session=/usr/bin/startplasma-mobile
+		/usr/bin/kwin_wayland --socket wayland-0 --exit-with-session=/usr/bin/codebyr-mobile-session
 fi
 
 if [ -e /usr/lib/aarch64-linux-gnu/qt6/plugins/org.kde.kwin.waylandbackends/KWinWaylandHwcomposerBackend.so ] \
@@ -32,8 +50,14 @@ fi
 
 if [ -x /usr/bin/phoc ] && [ -f /etc/codebyr/phoc-hwcomposer.ini ]; then
 	export WLR_BACKENDS=hwcomposer
+	CODEBYR_ORIG_XDG="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+	CODEBYR_HWC_XDG="${CODEBYR_ORIG_XDG}/codebyr-hwc"
+	mkdir -p "$CODEBYR_HWC_XDG"
+	chmod 700 "$CODEBYR_HWC_XDG"
+	export CODEBYR_ORIG_XDG CODEBYR_HWC_XDG
+	export XDG_RUNTIME_DIR="$CODEBYR_HWC_XDG"
 	exec /usr/bin/phoc -C /etc/codebyr/phoc-hwcomposer.ini -E \
-		"/usr/bin/dbus-run-session -- /usr/bin/kwin_wayland --socket wayland-0 --exit-with-session=/usr/bin/codebyr-mobile-session"
+		"/usr/lib/codebyr/session-halium-wayland --nested-kwin"
 fi
 
 printf 'codebyr : aucun backend Wayland hwcomposer détecté sur cet appareil Halium Snapdragon.\n' >&2

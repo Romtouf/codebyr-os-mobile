@@ -18,12 +18,34 @@ export HYBRIS_EGLPLATFORM=wayland
 export KWIN_DRM_NO_AMS=1
 export QT_WAYLAND_DISABLE_WINDOWDECORATION=1
 
+# Mode 0a : compositeur Wayland pour l'écran de connexion SDDM (hwcomposer sans KMS).
+if [ "${1:-}" = "--greeter" ]; then
+	if [ -x /usr/bin/phoc ] && [ -f /etc/codebyr/phoc-hwcomposer.ini ]; then
+		export WLR_BACKENDS=hwcomposer
+		exec /usr/bin/phoc -C /etc/codebyr/phoc-hwcomposer.ini
+	fi
+	printf 'codebyr : phoc hwcomposer introuvable pour le greeter SDDM.\n' >&2
+	exit 1
+fi
+
+# Mode 0b : démarrage de la session Plasma Mobile imbriquée sur la socket parente
+# isolée de phoc ; startplasma-wayland lance un unique kwin_wayland (sans Xwayland)
+# qui publie wayland-0 dans le XDG_RUNTIME_DIR canonique sans collision.
+if [ "${1:-}" = "--nested-kwin" ]; then
+	export XDG_RUNTIME_DIR="${CODEBYR_ORIG_XDG:-$XDG_RUNTIME_DIR}"
+	export WAYLAND_DISPLAY="${CODEBYR_HWC_XDG}/${WAYLAND_DISPLAY:-wayland-0}"
+	if command -v systemctl >/dev/null 2>&1; then
+		systemctl --user import-environment WAYLAND_DISPLAY EGL_PLATFORM HYBRIS_EGLPLATFORM QT_QPA_PLATFORM 2>/dev/null || true
+	fi
+	exec /usr/bin/codebyr-mobile-session
+fi
+
 # 1. Si un compositeur hwcomposer externe (ex. wlroots-hwc / phoc-hwc) sert déjà
 #    une socket parente, kwin_wayland tourne imbriqué et publie wayland-0.
 if [ -n "${HALIUM_PARENT_WAYLAND:-}" ] && [ -S "${XDG_RUNTIME_DIR:-}/$HALIUM_PARENT_WAYLAND" ]; then
 	export WAYLAND_DISPLAY="$HALIUM_PARENT_WAYLAND"
 	exec /usr/bin/dbus-run-session -- \
-		/usr/bin/kwin_wayland --socket wayland-0 --exit-with-session=/usr/bin/startplasma-mobile
+		/usr/bin/kwin_wayland --socket wayland-0 --exit-with-session=/usr/bin/codebyr-mobile-session
 fi
 
 # 2. Si kwin_wayland dispose du greffon hwcomposer (paquet Halium/Droidian),
@@ -34,11 +56,18 @@ if [ -e /usr/lib/aarch64-linux-gnu/qt6/plugins/org.kde.kwin.waylandbackends/KWin
 		/usr/bin/kwin_wayland --hwcomposer --socket wayland-0 --exit-with-session=/usr/bin/codebyr-mobile-session
 fi
 
-# 3. Pont Wayland wlroots/hwcomposer (phoc sans Xwayland) hébergeant kwin_wayland.
+# 3. Pont Wayland wlroots/hwcomposer (phoc sans Xwayland) dans un sous-répertoire
+#    runtime privé, hébergeant kwin_wayland qui expose wayland-0 dans $XDG_RUNTIME_DIR.
 if [ -x /usr/bin/phoc ] && [ -f /etc/codebyr/phoc-hwcomposer.ini ]; then
 	export WLR_BACKENDS=hwcomposer
+	CODEBYR_ORIG_XDG="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+	CODEBYR_HWC_XDG="${CODEBYR_ORIG_XDG}/codebyr-hwc"
+	mkdir -p "$CODEBYR_HWC_XDG"
+	chmod 700 "$CODEBYR_HWC_XDG"
+	export CODEBYR_ORIG_XDG CODEBYR_HWC_XDG
+	export XDG_RUNTIME_DIR="$CODEBYR_HWC_XDG"
 	exec /usr/bin/phoc -C /etc/codebyr/phoc-hwcomposer.ini -E \
-		"/usr/bin/dbus-run-session -- /usr/bin/kwin_wayland --socket wayland-0 --exit-with-session=/usr/bin/codebyr-mobile-session"
+		"/usr/lib/codebyr/session-halium-wayland --nested-kwin"
 fi
 
 # 4. Échec fermé : pas de repli silencieux vers X11.
